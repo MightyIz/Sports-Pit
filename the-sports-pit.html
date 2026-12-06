@@ -465,7 +465,6 @@ header.top{align-items:center}
 .askch{margin:0}.agl{display:grid;gap:6px;margin-top:8px}.afu{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.afu .chip,.afu .mini{font-size:13px}.askch.rec{opacity:.85}.askmic.on{background:#c0392b;color:#fff}.aq{margin:12px 0 6px auto;max-width:85%;width:fit-content;background:var(--pit);color:#fff;padding:8px 12px;border-radius:14px 14px 2px 14px;font-weight:600;font-size:15px}
 .aa{display:flex;gap:8px;align-items:flex-start;margin:0 0 4px;max-width:96%}.aa img{width:40px;height:auto;image-rendering:pixelated;flex:none}
 .aa>div{background:var(--surface);border:2px solid var(--line);padding:8px 12px;border-radius:14px 14px 14px 2px;font-size:15px;line-height:1.4}
-#askScr .meta{margin-top:14px}
 .desk{position:relative;overflow:hidden;text-align:center;margin:8px 0 6px;padding:10px 10px 0;border-radius:16px;background:linear-gradient(180deg,#16254a,#0b1226)}
 .dsb{display:inline-block;font:700 14px var(--disp);letter-spacing:.08em;color:#fff;background:#c8323c;padding:3px 12px;border-radius:4px}
 .dsl{display:inline-block;width:8px;height:8px;border-radius:50%;background:#fff;margin-right:7px;animation:dsblink 1.2s infinite}
@@ -724,7 +723,6 @@ body.dtop #tkAlert{top:60px}
     <div class="views" id="stView"></div>
     <div id="stBody"></div>
   </div>
-  <div id="askScr" style="display:none"></div>
   <div id="oddsScr" style="display:none"></div>
 
   <div id="newsScr" style="display:none">
@@ -2792,7 +2790,7 @@ function tkAlertFire(g,pv){
   if(dk&&!dk.hidden)dk.classList.add("dhold");
   try{if(navigator.vibrate)navigator.vibrate([120,70,120])}catch(e){}
   clearTimeout(TKALT);TKALT=setTimeout(function(){el.classList.remove("on");if(dk)dk.classList.remove("dhold")},8000);
-  tkComment(g,word);
+  
 }
 function tkTrack(){G.forEach(function(g){if(!g.sc)return;var k=g.sc.a+"-"+g.sc.h,pv=TKPREV[g.id];TKPREV[g.id]=k;if(pv!==undefined&&pv!==k){TKFLASH[g.id]=Date.now();tkAlertFire(g,pv)}tkMoment(g)})}
 function tkLgOn(l){if(TKONLY&&l!==TKONLY)return false;var s=pref("tklg",{}),any=Object.keys(s).some(function(k){return s[k]});return !any||!!s[l]}
@@ -3063,7 +3061,7 @@ function tkCnSet(k){
   if(k){Array.prototype.forEach.call(document.querySelectorAll("#ticker .tkrow"),function(r){var g=r.querySelector("[data-tkcn]");if(g&&g.getAttribute("data-tkcn")===k)r.classList.add("cnopen")});TKCNT=setTimeout(function(){tkCnSet("")},7000)}
 }
 /* ---------- play by play, moments, commentary ---------- */
-var PBP={},PBPSHOW=false,PBPT=null,PBPG=null,PBPALL={},TKLP={},TKRZ={},TKDD={},TKCMT=0;
+var PBP={},PBPSHOW=false,PBPT=null,PBPG=null,PBPALL={},TKLP={},TKRZ={},TKDD={};
 function pbpKind(x){x=String(x||"");
   if(/no goal|disallowed|no good/i.test(x))return "";
   if(/touchdown|\bgoal\b|home run|\bscores?\b/i.test(x))return "sc";
@@ -3124,26 +3122,6 @@ $("sheet").addEventListener("click",function(e){
   if(t.closest("[data-pbpmore]")){PBPALL[PBPG.id]=1;pbpRender();return}
   if(t.closest("[data-pbpref]")){pbpFetch(PBPG,true).then(pbpRender,pbpRender)}
 });
-var TKCM={
-  "SCORE!":[{b:"Woof woof! They scored! Did you see that?!",j:"Nice play. There is still plenty of game left, Buddy."}],
-  "GOAL!":[{b:"GOAL! My tail is going wild!",j:"Lovely finish. Let us see how they answer."}],
-  "RUN!":[{b:"A run scores! Woof!",j:"Every run counts. Stay patient."}],
-  "CLUTCH!":[{b:"Big shot in a close game! Woof!",j:"That is how games get won."}],
-  "TURNOVER":[{b:"Uh oh! The ball got taken away!",j:"Turnovers change games. Watch the next drive."}],
-  "RED ZONE":[{b:"Red zone! Come on, push it in!",j:"Close to the end zone. A good chance to score."}],
-  "4TH DOWN":[{b:"Fourth down! Will they go for it?",j:"A bold call. Could go either way."}],
-  "RED CARD":[{b:"Red card! Somebody is in trouble!",j:"A player down changes everything."}],
-  "POWER PLAY":[{b:"Power play! Extra player on the ice!",j:"Special teams time. Watch the clock."}],
-  "PENALTY KICK":[{b:"Penalty kick! Hold your breath!",j:"One shooter against one goalie. Anything can happen."}]
-};
-function tkComment(g,word){
-  if(!pref("tkcomment",true)||!tkMine(g)||Date.now()-TKCMT<60000||tkNightOn())return;
-  try{if(typeof budOn==="function"&&!budOn())return}catch(e){}
-  var L=TKCM[word];if(!L)return;
-  TKCMT=Date.now();
-  var o=L[0],jx=Math.random()<0.5;
-  setTimeout(function(){if(jx)budSay(o.j,"calm",false,"jax");else budSay(o.b,"excited",false)},2500);
-}
 function tkShowAlert(g,inner,word){
   var el=$("tkAlert");if(!el)return;
   var open=$("ticker").classList.contains("open"),dk=$("tkdock");
@@ -3153,7 +3131,7 @@ function tkShowAlert(g,inner,word){
   if(dk&&!dk.hidden)dk.classList.add("dhold");
   try{if(navigator.vibrate)navigator.vibrate([120,70,120])}catch(e){}
   clearTimeout(TKALT);TKALT=setTimeout(function(){el.classList.remove("on");if(dk)dk.classList.remove("dhold")},8000);
-  tkComment(g,word);
+  
 }
 function tkMoment(g){
   if(!g.sc||g.sc.s!=="l")return;
@@ -3235,7 +3213,7 @@ function openTkInfo(){
   '<li><b>Stacked layout:</b> one banner per league or type, slowest at the top and fastest at the bottom. Each banner has its own pause button, and the pencil lets you reorder them.</li>'+
   '<li><b>Text size:</b> the small S, M or L button on each ticker cycles small, medium and large.</li>'+
   '<li><b>Plays:</b> open any game card to see a live play-by-play feed, the last play, a win-probability bar and the current drive. Hide scores keeps plays hidden until you tap Show plays. Pick Plays in a sub ticker\u2019s name tab for a scrolling last-play ticker.</li>'+
-  '<li><b>Moments:</b> besides scores, your teams trigger alerts for red zone entries, fourth downs, turnovers, power plays and red cards. Buddy and Jax chime in now and then (turn that off in Ticker settings).</li>'+
+  '<li><b>Moments:</b> besides scores, your teams trigger alerts for red zone entries, fourth downs, turnovers, power plays and red cards.</li>'+
   '<li><b>Hold an item</b> for a moment to pin that game. It stays put in its own row while everything else scrolls. Tap the \u2715 on the pinned row to unpin.</li>'+
   '<li><b>Alerts:</b> when your team scores, a banner pops up and the ticker holds still for a few seconds. Pick My teams, All games or Off in Ticker settings. Close games (one score, late) and overtime get a gold edge and move up.</li>'+
   '<li><b>Vertical scores:</b> pick Vertical scores in Layout, or choose Scores \u2195 in a sub ticker\u2019s name tab for a scrolling side rail when your phone is sideways.</li>'+
@@ -3265,7 +3243,7 @@ function tkCtlHtml(){
     grp("TV",'<button type="button" class="chip" data-tvon="1">TV mode (full screen)</button><button type="button" class="chip" data-tvwin="1">Ticker window (small strip)</button><button type="button" class="chip" data-tvcopy="1">Copy TV link</button>')+
     grp("Extras",'<button type="button" class="chip" data-tkdock="1" aria-pressed="'+pref("tkdock",true)+'">Anchored ticker bar</button><button type="button" class="chip" data-dockpos="1">Bar at: '+(pref("tkdockpos","top")==="top"?"Top":"Bottom")+' (tap to switch)</button>'+
     '<button type="button" class="chip" data-tklm="1" aria-pressed="'+pref("tklm",true)+'">Auto ticker when phone is sideways</button>')+
-    grp("Watching",'<button type="button" class="chip" data-tkalert="1">Alerts: '+({mine:"My teams",all:"All games",off:"Off"}[pref("tkalert","mine")]||"My teams")+' (tap to switch)</button><button type="button" class="chip" data-tkminefirst="1" aria-pressed="'+pref("tkminefirst",true)+'">My teams first</button><button type="button" class="chip" data-tkcmt="1" aria-pressed="'+pref("tkcomment",true)+'">Buddy and Jax comment on big moments</button><button type="button" class="chip" data-tknight="1" aria-pressed="'+pref("tknight",true)+'">Night quiet 11pm\u20136am (slower, dimmer, no alerts)</button>'+(tkPinGame()?'<button type="button" class="chip" data-tkunpin="1">\uD83D\uDCCC Unpin game</button>':'<span class="tknote2">Tip: hold any ticker item for a moment to pin that game.</span>'));
+    grp("Watching",'<button type="button" class="chip" data-tkalert="1">Alerts: '+({mine:"My teams",all:"All games",off:"Off"}[pref("tkalert","mine")]||"My teams")+' (tap to switch)</button><button type="button" class="chip" data-tkminefirst="1" aria-pressed="'+pref("tkminefirst",true)+'">My teams first</button><button type="button" class="chip" data-tknight="1" aria-pressed="'+pref("tknight",true)+'">Night quiet 11pm\u20136am (slower, dimmer, no alerts)</button>'+(tkPinGame()?'<button type="button" class="chip" data-tkunpin="1">\uD83D\uDCCC Unpin game</button>':'<span class="tknote2">Tip: hold any ticker item for a moment to pin that game.</span>'));
   var sel=pref("tklg",{}),nsel=Object.keys(sel).filter(function(k){return sel[k]}).length;
   var lgl=nsel===0?"All leagues":(nsel<=2?LGORDER.filter(function(k){return sel[k]}).map(function(k){return lgName(k)}).join(" + "):nsel+" leagues");
   var slotg=grp("Sub tickers",'<button type="button" class="chip" data-slotadd="1">+ Add a sub ticker ('+tkSlots().l.length+' of '+TKSLOTMAX+')</button><button type="button" class="chip" data-slotreset="1">Reset to default</button><span class="tknote2">Sub tickers show in the Single layout and when your phone is sideways.</span>');
@@ -3372,7 +3350,7 @@ function tkWake(on){
   }catch(e){}
 }
 document.addEventListener("visibilitychange",function(){if(!document.hidden&&$("ticker").classList.contains("open"))tkWake(true)});
-function openTk(){if(!TKTV&&!TKAUTO)budTip("tk");$("ticker").classList.add("open");drawNav();document.body.style.overflow="hidden";tkRender();tkWake(true);$("tkClose").focus()}
+function openTk(){$("ticker").classList.add("open");drawNav();document.body.style.overflow="hidden";tkRender();tkWake(true);$("tkClose").focus()}
 function closeTk(){document.body.classList.remove("tvmode");try{if(document.fullscreenElement&&document.exitFullscreen)document.exitFullscreen()}catch(e){}$("ticker").classList.remove("open","showctl","tv","idle","shopen");TKAUTO=false;TKTV=false;document.body.style.overflow="";tkWake(false);tkDockRender();drawNav()}
 
 /* ---------- events ---------- */
@@ -3658,7 +3636,6 @@ function tkClick(e,pop){
   if((b=t.closest("[data-tkpredel]"))){var pp=pref("tkpresets",{});delete pp[b.getAttribute("data-tkpredel")];setPref("tkpresets",pp);return}
   if(t.closest("[data-tkalert]")){var al=pref("tkalert","mine");setPref("tkalert",al==="mine"?"all":(al==="all"?"off":"mine"));return}
   if(t.closest("[data-tkminefirst]")){setPref("tkminefirst",!pref("tkminefirst",true));tkAll();return}
-  if(t.closest("[data-tkcmt]")){setPref("tkcomment",!pref("tkcomment",true));return}
   if(t.closest("[data-tknight]")){setPref("tknight",!pref("tknight",true));TKNIGHT=tkNightOn();tkAll();return}
   if(t.closest("[data-tkclose]")){closeTk();return}
   if(t.closest("[data-tvon]")){tvOn();return}
@@ -3753,7 +3730,7 @@ function gcFront(g){
     '<div class="sig" aria-label="Game significance: '+esc(S.lab)+'">'+pips+'<span>'+esc(S.lab)+'</span></div>'+
     '<div class="bnw"><b>'+(S.n>=3?'Why it matters:':'How big is it?')+'</b> '+(why.length?why.slice(0,5).map(esc).join(" • ")+(S.n<3?'. '+esc(S.note):''):esc(S.note))+(STAND_AT&&STAND[g.lg+"|"+g.an]?' <small>Standings as of '+dStr(STAND_AT)+'</small>':'')+'</div>'+
     (done?'':'<div class="bnw fcw" data-fcw="'+g.id+'" style="margin-top:6px">'+bgWatchFront(g)+'</div>')+
-    (done?pgBlock(g):'<div style="margin-top:8px"><a class="mini" target="_blank" rel="noopener" data-cal="'+g.id+'" href="'+esc(gcalLink(g,[]))+'">Add to calendar</a></div>')+bgClose(g);
+    (done?'':'<div style="margin-top:8px"><a class="mini" target="_blank" rel="noopener" data-cal="'+g.id+'" href="'+esc(gcalLink(g,[]))+'">Add to calendar</a></div>')+bgClose(g);
 }
 function openGameCard(id){
   var g=GID[id]||G.filter(function(x){return x.id===id})[0];if(!g)return;
@@ -3767,9 +3744,6 @@ $("sheet").addEventListener("click",function(e){
   if(!e.target.closest("#gcard"))return;
   var b;
   if(e.target.closest("a"))return;
-  if((b=e.target.closest("[data-fcpid]"))){var pg=GID[b.getAttribute("data-fcpid")];if(pg){var pk=pidgeTake(pg);budSay(pk.t,pk.f||"cocky",true,"pidge")}return}
-  if((b=e.target.closest("[data-fcjax]"))){var jg=GID[b.getAttribute("data-fcjax")];if(jg){var jk=jaxTake(jg);budSay(jk.t,jk.f||"calm",true,"jax")}return}
-  if((b=e.target.closest("[data-fcbud]"))){var bg=GID[b.getAttribute("data-fcbud")];if(bg){var bk=budTake(bg);budSay(bk.t,bk.f||"excited",true)}return}
   if((b=e.target.closest("[data-fcupd]"))){bgUpd(b);return}
   if((b=e.target.closest("[data-fcdet]"))){openSheet(b.getAttribute("data-fcdet"));return}
   if((b=e.target.closest(".fc")))bgFlip(b);
@@ -4254,9 +4228,6 @@ function gcClose(){var el=$("gcm");if(!el||el.hidden)return false;el.hidden=true
       else if(rv==="csv")rosCsv(GCG,tm1);return}
     if((b=t.closest("[data-gcviz]"))){GCVT=b.getAttribute("data-gcviz");gcRender(true);return}
     if((b=t.closest("[data-gcpick]"))){if(GCG&&!isDone(GCG)){GCP[GCG.id]=b.getAttribute("data-gcpick");save("sp_champ",GCP);gcRender(true)}return}
-    if((b=t.closest("[data-fcpid]"))){var pg=GID[b.getAttribute("data-fcpid")];if(pg){var pk=pidgeTake(pg);budSay(pk.t,pk.f||"cocky",true,"pidge")}return}
-    if((b=t.closest("[data-fcjax]"))){var jg=GID[b.getAttribute("data-fcjax")];if(jg){var jk=jaxTake(jg);budSay(jk.t,jk.f||"calm",true,"jax")}return}
-    if((b=t.closest("[data-fcbud]"))){var bg=GID[b.getAttribute("data-fcbud")];if(bg){var bk=budTake(bg);budSay(bk.t,bk.f||"excited",true)}return}
     if((b=t.closest("[data-fcupd]"))){bgUpd(b);return}
     if((b=t.closest("[data-fcdet]"))){var id=b.getAttribute("data-fcdet");gcClose();openSheet(id);return}
   });
@@ -4266,9 +4237,9 @@ function gcClose(){var el=$("gcm");if(!el||el.hidden)return false;el.hidden=true
   /* Game Champ trophy badges on every game row removed; Game Champ stays in the game sheet button */
   document.addEventListener("keydown",function(e){if((e.key==="Enter"||e.key===" ")&&e.target.classList&&e.target.classList.contains("gchi")){e.preventDefault();gcOpen(e.target.getAttribute("data-champ"))}});
 })();
-var BUILD="2026-12-05j";zoomApply();try{var lv0=document.getElementById("lgv");if(lv0)lv0.textContent="v"+BUILD}catch(e){}
+var BUILD="2026-12-05k";zoomApply();try{var lv0=document.getElementById("lgv");if(lv0)lv0.textContent="v"+BUILD}catch(e){}
 function ulog(m){ULOG.unshift({t:Date.now(),m:m});ULOG=ULOG.slice(0,60);save("sp_ulog",ULOG)}
-var SITELOG=[["Dec 5","Removed the gold Game Champ trophy icons from game rows. Game Champ is still in the game details button."],["Dec 5","Vertical scores ticker: a last-play line now scrolls sideways between the teams and the clock on live games."],["Dec 5","Live screen: each live game now has a small scrollable last-plays list between the teams and the period clock."],["Dec 5","Play by play: last-play line on Live rows and the pinned ticker row, a Plays feed in every game card (newest first, big plays marked, win-probability bar, current drive), moment alerts for red zone, fourth down, turnovers, power plays and red cards, a Plays ticker source, spoiler-safe with Hide scores, and Buddy and Jax comments on big moments."],["Dec 5","Live screen: now a compact list. Each game is one small row with the teams, score, period and time left. Tap a row to open its game card. The football field and big cards are gone from this screen."],["Dec 5","Ticker: the per-ticker buttons (text size, source, + and \u2715) now hide behind one small see-through gear in each ticker\u2019s corner. Tap the gear to open them, and they tuck away again after a few seconds."],["Dec 5","Ticker: every ticker has a small see-through S / M / L button that cycles its text size (small, medium, large). Each ticker remembers its own size."],["Dec 5","Ticker upgrades: score alerts for your teams (banner, short hold, buzz), close-game and overtime highlights, a Vertical scores layout and a scrolling scores rail, My teams first, saved presets (Game day, Morning, TV bar, Live now, plus your own), a next-up pill with a countdown, Night quiet mode (11pm to 6am), and hold-to-pin a game that stays put while the ticker scrolls."],["Dec 5","Ticker: a small 50% see-through tab at the top of every ticker opens a menu with the gear (all ticker settings in one pop-up), an \u24d8 help button, pause and a + button. The gear is also in Settings and on the anchored ticker bar. Controls, the tip bubble and the Click an item for details bubble are gone; the \u24d8 help now says you can tap any item for more details."],["Dec 5","Ticker, phone sideways: one big main ticker plus up to two sub tickers. Each ticker has a faint + and \u2715 in its corner, and a name tab at its top left to choose what it shows (scores, news, injuries, trades, coming up, game details or one league)."],["Dec 3","Pit Model now covers NHL and MLB too (NHL counts back-to-backs). New Pit Model track record on the Odds screen: it saves its pregame line for each game (plus the sportsbook line when loaded), grades it after the final, and compares the model with the books."],["Dec 3","Game cards now show odds on the back (flip the card): sportsbook win chances, the Pit Model line and key injuries for upcoming NFL and NBA games, and sportsbook odds for the other leagues the Odds screen covers. Tap Load odds if nothing is loaded yet."],["Dec 3","Fixed: the Odds screen could freeze when the Pit Model could not load results, because it kept retrying nonstop. It now tries once, shows what went wrong, and retries only when you tap Update."],["Dec 3","Odds screen has a search box: type a team or part of a game name to filter the list (works for sportsbook odds and Pit Model lines)."],["Dec 3","Fixed: the Odds API key box could not be pasted into (the screen refreshed while you pasted, and the box blocked paste on some browsers). It is now a normal masked text box that stays put."],["Dec 3","Pit Model now counts injuries: out, doubtful and questionable players lower their team\u2019s rating by how important they are (QB, top scorers, skill players), and the games list the key injuries it counted."],["Dec 3","New Pit Model on the Odds screen (NFL and NBA): our own win chances and fair odds built from real final scores, shown next to the sportsbook average with a flag when we disagree by 4 points or more. It also lists upcoming games with no Odds API key."],["Dec 3","Finished games now show a Post-game section on the front of the game card: Buddy, Jax and Pidge each react to the final score and say how their pick did (picks made before the game; none are invented after it)."],["Dec 3","New Odds screen in the main nav bar (after Big Games). Pick a league to see each game\u2019s win chance averaged across US sportsbooks (margin removed), the best moneyline and each book. Needs a free The Odds API key, pasted on the screen and saved on this device. One credit per league update."],["Dec 3","DIRECTV channels for ZIP 80501 are built in: the Denver locals (NBC 9, CBS 4, ABC 7, FOX 31, My20) plus ESPN, FS1, NFL, NHL, NBA, MLB, Big Ten, ACC and Altitude channel numbers. Game details show them with no loading. Update DIRECTV still lets you paste your own list."],["Dec 3","Channel search in Settings now searches all services: the channels each streaming service carries, the services that carry each channel, the SuperBox list and the DIRECTV list."],["Dec 3","Settings > TV Channels & Streaming: new Channel search box that looks through the SuperBox and DIRECTV channel lists and shows channel numbers."],["Dec 3","SuperBox Blu TV channel list is now built in (1,062 channels from your Drive SuperBox folder), so every device has it. Game details show the SuperBox channel number. Load newer SuperBox CSV replaces it on this device and Back to built-in list undoes that."],["Dec 3","Settings > TV Channels & Streaming: the streaming services list is now a drop-down button that opens and closes, so it takes less room."],["Dec 3","SuperBox Blu TV now always counts for every NFL, NBA League Pass, MLS, MLB, NHL and ESPN+ game, even when the channel is missing from your loaded list."],["Dec 3","Settings > TV Channels & Streaming: new Update DIRECTV button next to the ZIP. It opens DIRECTV\u2019s local channel lookup and lets you paste the list back in. Game details then show the DIRECTV channel number for each game\u2019s channel."],["Dec 3","Added SuperBox Blu TV as a streaming service. Settings has a new TV Channels & Streaming section: tick your services, save your local ZIP (for DIRECTV local channels) and load a SuperBox channel list from a CSV file. Games on channels in your SuperBox list show a check."],["Dec 1","Rosters: new Full roster button loads the whole team (number, name, position, age, height, weight, experience) and a Download roster (CSV) button saves just that team."],["Dec 1","Game Champ has a new Rosters tab in Visuals: players by position with jersey number and their stats from this game, for either team (live and finished games)."],["Dec 1","My teams now opens a search box: type a team or league, tap to add or remove teams, and switch \u201conly my teams\u201d on or off."],["Dec 1","My teams moved off the filter bar and into Settings (gear), just above Leagues. It is also in the ticker gear menu."],["Nov 30","Fixed: the game names on the Timeline stay on screen again when you scroll sideways to the current time."],["Nov 30","Game Champ visuals: tappable win probability, lead tracker, momentum meter, team radar, football drive chart and basketball shot chart."],["Nov 30","Game Champ visuals: bar charts for team stats, QB passing yards with completion rings, rushing and receiving leaders, run vs pass mix, and points by period."],["Nov 30","Game card back: the single highlight stat is now a Highlights section with Player of the game, Offensive player, Defensive player and the latest score, each with a stat line."],["Nov 29","Game Champ: a big pop-up companion for any one game. Tap the small trophy on any matchup, or the Game Champ button on a game card. It shows the live score, who has the ball, a pick-the-winner box, your record, Buddy, Jax and Pidge, win probability, stats and plays."],["Nov 29","Fixed: with the ticker bar at the top, the Timeline header no longer covers the first game row."],["Nov 29","Buddy starts off. Tap the dog button at the bottom left to bring him in for tips. The anchored ticker bar now starts at the top with all leagues."],["Nov 29","Settings: Tools and Update moved to the top, right under the light/dark switch."],["Nov 29","Pull-down shade menu: the logo and screen tabs fold behind one slim bar. Choose Tabs or Pull-down shade in Settings under Menu style. Shade is the default on TV browsers."],["Nov 29","Timeline layout, Today view: live games sit at the top, upcoming next, finished games drop to the bottom."],["Nov 29","Live screen: Update button, and a small football next to the team with the ball."],["Nov 29","Football field graphic is now high resolution with yard numbers, 5-yard lines, hash marks, a line of scrimmage and a first-down line."],["Nov 29","Schedule timeline, today only: live games stay at the top, upcoming games next, and finished games drop to the bottom."],["Nov 29","Logo flip animation also plays about 3 seconds after the page opens."],["Nov 29","Tap or click the logo to play the flip-board animation."],["Nov 29","Flip-board logo animates every 30 seconds: letters flip to blank one by one, then flip back to spell The Sports Pit."],["Nov 29","Live screen: football games show who has the ball, down and distance, and a field graphic with the ball position."],["Nov 29","TV scroll buttons: big up and down buttons on the right edge for TV remotes (shown on TVs or at 150%+ display size)."],["Nov 29","Anchored ticker gear now offers Ticker controls and Leagues."],["Nov 29","Anchored ticker bar: added a gear button that opens the ticker controls."],["Nov 29","New Live screen: live game score cards and the latest finals moved there from under the Schedule timeline."],["Nov 29","Anchored ticker bar: pause, arrow and X are all the same size."],["Nov 29","Anchored ticker bar: a pause/play button now sits next to the arrow and X."],["Nov 29","Anchored ticker bar: the arrow and X float over the ticker on a faint 25% see-through box, with no solid dark patch."],["Nov 29","Anchored ticker bar: the arrow and X buttons have no box, so they blend into the bar."],["Nov 29","Anchored ticker bar: the date and time are gone, so there is more room for the ticker."],["Nov 29","Schedule: the Live & next up strip is off by default. Turn it back on in Settings if you miss it."],["Nov 29","Anchored ticker bar now sits at the top, with an up/down arrow on it to move it to the bottom. Tap the arrow again, or Bar at in Ticker controls, to undo."],["Nov 29","Back of a game card: a Highlight stat now sits at the top and the Buddy, Jax and Pidge opinions moved to the bottom."],["Nov 29","Ticker: pausing stops right where it is and Play carries on from there, instead of jumping back to the start."],["Nov 29","Ticker: banners say Click an item for details, and the ticker only pauses from its Pause button, not when the cursor is on it."],["Nov 29","The light/dark icon now flips between a sun and a moon, and Settings has Display size (100% to 200%) to magnify the site."],["Nov 29","The version number now shows in white next to the logo on the main screen."],["Nov 29","Settings: Appearance is now at the top, and the light/dark button says Switch to dark or Switch to light to match the current mode."],["Nov 29","Ticker: a pause/play button now sits in the title of every ticker banner."],["Nov 29","Ticker controls: Tickers on is now a button that opens a pop up with checkboxes and All at the top."],["Nov 29","TV mode: a clear red Exit TV mode button, and the remote Back or Esc key leaves TV mode."],["Nov 29","TV ticker: a pause/play button beside the pen, and the ticker now scrolls by script so TVs that stall it still move."],["Nov 29","TV mode: the ticker keeps moving when the remote cursor sits on it. Add ?nobuddy to the link to hide Buddy on a TV."],["Nov 29","Ask Buddy upgrade: what is on your TV services, plan my day, catch me up, injuries by player, pick record, game cards in answers, follow-up buttons, recent questions, a mic button and fewer buttons."],["Nov 29","Rally Buddy routines are gone from Ask Buddy."],["Nov 29","Leagues moved into Settings (the gear) and out of the screen menu. The schedule still follows the leagues you pick there. The gear is now on the Ticker screen too."],["Nov 29","The Menu button is gone. Live scores, Jerseys, Ticker, TV mode, Options and the time zone picker are now at the top of Settings (the gear). Light / dark mode has its own half-moon button next to the gear."],["Nov 29","Game cards: every card now has a yellow Tap for More Info button. Today's pick banner opens its game card when you tap it anywhere."],["Nov 29","Timeline game bars in dark mode now use white text on a deeper version of each league color, so they are easier to read."],["Nov 29","More ways to group leagues: the Leagues list now has Quick picks (Playing today, Major US pro, College sports, Women's sports, Individual sports, Big tournaments, World Cup road), By sport groups, and many Soccer groups (Big 5, England, Europe cups, second tiers, North America, South America, Asia and Pacific, women's). Pick any leagues and save them as your own named group. Leagues are listed under their sport."],["Nov 29","Added event sports: PGA, LPGA, LIV and DP World golf, Formula 1, NASCAR, IndyCar, UFC, PFL, and ATP and WTA tennis. Each event shows as one row (like Qatar Grand Prix at Lusail) with the channel; golf and tennis show one row per day. Pick them in Leagues, or find them in Golf, Racing, Combat sports and Tennis groups."],["Nov 29","Added 60+ leagues from the ESPN feed: WNBA, college basketball, college hockey, baseball, softball, lacrosse, volleyball, CFL, UFL, PLL, NLL, MLB live, the World Cup, Euros, Copa America, Nations League, women's soccer, lower English leagues and many more soccer leagues. Main ones show in All leagues; the rest show when you pick them in Leagues (or when your teams play). College games show ranked teams and Colorado teams."],["Nov 29","Schedule redesign: new Time blocks layout (in the Layout drop-down) groups games under big start times with a countdown, a yellow Now line, \"games at once\" and overlap flags for games you pinned. The TV networks layout now has a header per network (first to last game, on your plan) with a row of game tiles that show live score, countdown or time. Timeline, List and the others are still there."],["Nov 29","Schedule: new TV networks layout (pick it in the Layout drop-down). It lists every TV network first, with a game count, and tapping one jumps to it. Under each network are its games in time order."],["Nov 29","Scores: new Today tab (now the first one) lists today’s games in three groups: Live now, Coming up today and Final, with scores for live and finished games. An Update button refreshes the scores. Yesterday and Last 7 days are still there."],["Nov 29","Game cards: players to watch now show jersey numbers (and positions on the back), so you know who to look for when you watch. Injury watch shows numbers too."],["Nov 29","Game cards: an Update button on the back of the card (for games that are not finished) reloads the game data in place, and shows when it was last updated."],["Nov 29","Game cards: new Players to watch. The front shows a Watch line with each team\u2019s top players, and the back lists each team\u2019s leaders with their stats plus an injury watch. It fills in once ESPN\u2019s game data loads."],["Nov 29","Schedule: the Game column on the Timeline is wider so team names fit. Opening a game now has a Game card button at the top that opens the flippable game card."],["Nov 29","Schedule week grid: the game columns are wider (and the game text a bit larger) so each game has more room. Scroll sideways to see all days."],["Nov 29","Standings: the league buttons are now a drop-down so the screen is cleaner."],["Nov 29","Ticker: the news line is bigger and bolder so it is easier to read."],["Nov 29","Ticker controls: new Layout option \"Single: all in one line\" removes the separate news line under the single ticker, so everything (scores, news, injuries, trades) is in one combined ticker. Turn it off to bring the news line back."],["Nov 29","Ticker screen: the Leagues button at the top is gone (leagues are all in Controls). A pen icon in its place turns on reorder mode, which shows the up and down arrows and drag handles on the ticker stack. Tap the pen again to hide them and go back to the normal tickers."],["Nov 29","Ticker stack: every row has small up and down arrows (and a drag handle) on the right to reorder the tickers, in both the By league and By type layouts. Controls now has Sports buttons (Football = NFL and college football, Basketball, Hockey, Baseball, All soccer) and a Tickers on list showing every league ticker so you can turn each one on or off."],["Nov 29","The Ticker now shows injuries (players who are out or day-to-day, your teams first) and recent trades, in each league and as their own rows. New Ticker controls: Include now has Injuries and Trades buttons, and a new Show in games group lets you turn the channel, local TV, uniforms, game notes, team streaks and Today\u2019s pick on or off."],["Nov 29","Tapping a game on the schedule (and the live strip, Today\u2019s pick and the other lists) now opens a game card like the Big Games cards. The front shows a significance meter (Marquee game, Worth watching or Low-key game) with why it matters, or a note when it is not a must-watch. Tap the card to flip it for stats, storyline, season series and players. Game details and channels is a button on the back."],["Nov 29","The News screen now has Injuries and Trades tabs. Injuries lists every player the NFL, NBA, NHL and MLB report as out or day-to-day with the injury, the expected return date and the latest note (filters: All, Out, Day-to-day, My teams). Trades shows the newest trades, with an All roster moves button for signings, waivers and call-ups. Both follow your league selection and update when you tap Update."],["Nov 29","The ticker now mixes in more scores and news: each league shows recent scores (last 3 days, live games first), its latest headlines and only the next few games and details, woven together instead of a wall of schedule. News now also shows in TV mode, the anchored bar and single-line ticker."],["Nov 29","Cleaned up the footer text and the Ticker note: both now describe how the site works today (live standings and news, the Update news button) instead of the old prototype wording."],["Nov 29","Flipped game cards now show a Season series section: the record between the two teams this season with each game\u2019s score (falls back to games found on this page when the feed has none). It stays hidden when Hide scores is on."],["Nov 29","The Ticker now has a Leagues button in the top bar (next to Controls) that opens the league picker right there, so you can change leagues without leaving the Ticker. The Controls panel also has a Leagues button showing which leagues you are following."],["Nov 29","The Ticker now shows the sport in smaller text next to each league name (Football, Basketball, Hockey, Baseball or Soccer)."],["Nov 29","New \u21bb Update buttons on the Big Games screen (refreshes scores, highlights and players of the week) and on the News screen (checks every league for new headlines)."],["Nov 29","Lots more soccer: Bundesliga, Serie A, Ligue 1, Champions League, Europa League, Conference League, Championship, Eredivisie, Liga Portugal, Belgium, Scotland, Turkey, Brazil, Argentina, NWSL, Libertadores, Sudamericana and the big domestic cups are now on the schedule, ticker and live scores (Leagues menu). The Standings screen now has tables for MLS, the Premier League, La Liga, Liga MX, Bundesliga, Serie A, Ligue 1 and the Champions League and Europa League league phase, with points, goal difference and the Champions League, relegation and Liguilla lines."],["Nov 29","Premier League, La Liga and Liga MX now update live from the same feed as the other leagues: new games, kickoff times, channels, live scores and finals are added automatically (the soccer schedule used to stop in October)."],["Nov 29","Ask the Doodle got smarter and friendlier: it now knows nicknames like CU Buffs, Avs and Nugs, says when a team has no game today, and answers about the right team instead of repeating the top game. New Buddy, Jax and Pidge buttons let you ask everyone (Buddy answers first, then Jax or Pidge or both jump in) or just one of them."],["Nov 29","The Ticker screen now reminds phone users that turning the phone sideways gives one big combined ticker."],["Nov 29","Jax has a brand new look: richer shaded art, thick round glasses and all six faces and six outfits redrawn to match Buddy."],["Nov 29","Buddy has a brand new look: richer shaded art with a curly mane, bigger eyes and a number 15 jersey. All his faces and outfits (suit, winter gear, referee, party hat) were redrawn to match."],["Nov 29","Meet Parlay the Pigeon (Pidge): a city pigeon who treats every game like a street crossing and loves a bold pick. He interrupts with stats and stadium facts, has a Pidge says take on flip cards, joins the Buddy vs Jax debate, builds a Pidge\u2019s parlay from the next few games and has his own spot on the scoreboard. He bets pretend bird seed only, never money."],["Nov 29","Meet Jax the Cat: a calm, brainy golden tabby in thick glasses who loves Colorado but keeps feelings out of the math. Flip cards now have a Jax says take next to Buddy\u2019s, the Ask screen has a Buddy vs Jax debate and a running scoreboard of whose picks were right, and Jax has his own outfits (Settings has a Jax outfit button) and a higher-pitched talking voice."],["Nov 29","New Rally Buddy mode on the Ask screen: tell Buddy what you need (a first down, a field goal, a stop, free throws, a power play, a run, overtime) and he performs his lucky routine step by step, with a new face for each step."],["Nov 29","Buddy has a backstory: a goldendoodle from Longmont, Colorado who is a Colorado dog no matter whose game it is. Ask him who he is, for a story, about his jersey number 15, his lucky rituals, his cat rival Professor Whiskers or his catchphrases. There is an About Buddy section on the Ask screen (and a button in Settings). He sneaks in a Buddy fact every few answers, adds his superstitions to his picks and says \u201cTail-spin!\u201d for big upsets."],["Nov 29","Ask Buddy: the flying desk graphic is gone. Buddy and his current face now sit at the top with a retro game text box that types out each answer letter by letter with little talking blips (tap the box to skip, speaker button to mute). Chat history stays below."],["Nov 29","Standings team details now say games back in the conference for NBA teams (it was labeled as a division gap)."],["Nov 29","Buddy now has seven new faces: sad, shocked, laughing, winking, fired up, sleepy and love-eyes. He shows them in his picks (laughs when he called it, looks shocked at an upset, sad when a coin flip goes the wrong way) and at the Ask desk (laughs at jokes, gets fired up about hot teams, winks at predictions)."],["Nov 29","New Ask Buddy screen: Buddy runs a flying sports news desk in a suit. Ask about a team, who wins tonight, who is hot or cold, a hot take or a joke. Flip cards now have Buddy\u2019s take and an MVP vote, and Buddy has outfits: a suit, winter gear, a referee shirt and a game-day party hat that change by screen and season (or pick one in Settings)."],["Nov 29","Big Games cards now flip with a tap to show team stats, storyline, win probability, top players and highlights, plus a new Last week tab. The Ticker has a When setting: All, Yesterday, Today, Tomorrow or Next week."],["Nov 29","New Standings screen with divisions, playoff picture, hot and cold streaks and team details, plus a new icon menu to switch screens."],["Nov 29","TV mode asks for full screen right away, and retries on your first tap if the browser said no."],["Nov 29","Fixed the league buttons (NFL, NBA, NHL, MLB, MLS) in the team color picker not switching."],["Nov 29","Fixed the Close button in Settings not working after picking a team color."],["Nov 29","Buddy\u2019s tail is now fur-colored with an outlined pom-pom."],["Nov 29","Buddy\u2019s tail wags extra fast when he\u2019s excited about a big game."],["Nov 29","Buddy now has a wagging pom-pom tail."],["Nov 29","Team colors in Settings are now tap buttons: pick a league, then tap your team and the whole site changes to its colors."],["Nov 29","Buddy now introduces himself as Buddy \u201cThe Sports Doodle\u201d every time he pops up."],["Nov 29","Meet Buddy: a basketball-jersey dog who pops up once per screen with a short tip, plus a floating magnifying glass \u2014 tap it, then tap anything to learn what it is. Both can be turned off in Settings."],["Nov 28","New Ticker window button (Ticker controls): opens a small ticker strip in its own window that you can park over a picture-in-picture area on a TV."],["Nov 28","TV mode is full screen: just the giant ticker and a small \u2715 to exit. The bar that stays at the bottom of the page is now called Anchored ticker bar."],["Nov 28","A game in progress now still shows why it is a big game."],["Nov 28","TV mode is now one giant scrolling ticker: bigger text, no news crawl or extra bars."],["Nov 28","New Big Games screen: the biggest games Yesterday (scores, highlights, why they were big), Today and This week (why they matter), plus Players of the week. The top tabs now wrap to two lines on phones."],["Nov 28","New Scores screen: Yesterday, Last 7 days and Standings (NFL, NBA, NHL), with a My teams filter. The menu button for the live feed is now called Live scores."],["Nov 27","Yesterday and Last 7 days now have a clear title (\u201cYesterday\u2019s scores\u201d) with the game count and date."],["Nov 27","MLS teams added to the team colors list."],["Nov 27","Team colors: pick any NFL, NBA, NHL or MLB team in Settings and the site takes on its colors."],["Nov 27","Color palettes in Settings: Blue & Red, Scoreboard Green, Violet & Gold, Broncos, Nuggets, Avalanche, Rockies, Rapids, CU Buffs, or your own custom colors. Scoreboard-style numbers and a colored header bar."],["Nov 26","Swappable data layer: all feed calls go through one provider (ESPN today) so a licensed source can replace it."],["Nov 26","Game reminders, share button, favorite-team alerts, Jump to now button, standings that update themselves, remembered view and filters, light/dark switch in Settings."],["Nov 26","Arrow buttons under Today\u2019s pick to step through the picks. Settings gear with an Update button and update log."],["Nov 25","New games are added automatically as leagues publish them. Live & next up strip, wider schedule board, My teams chip, news sorted newest first, calendar links on Games of the week."],["Earlier","Leagues popup shared across screens, 4-button navigation, full-screen TV mode, grouped ticker controls, Games of the week."]];
+var SITELOG=[["Dec 6","Buddy, Jax, Parlay and the Ask Buddy screen are removed, along with the magnifying glass button. Their code is saved in Google Drive."],["Dec 5","Removed the gold Game Champ trophy icons from game rows. Game Champ is still in the game details button."],["Dec 5","Vertical scores ticker: a last-play line now scrolls sideways between the teams and the clock on live games."],["Dec 5","Live screen: each live game now has a small scrollable last-plays list between the teams and the period clock."],["Dec 5","Play by play: last-play line on Live rows and the pinned ticker row, a Plays feed in every game card (newest first, big plays marked, win-probability bar, current drive), moment alerts for red zone, fourth down, turnovers, power plays and red cards, a Plays ticker source, spoiler-safe with Hide scores, and Buddy and Jax comments on big moments."],["Dec 5","Live screen: now a compact list. Each game is one small row with the teams, score, period and time left. Tap a row to open its game card. The football field and big cards are gone from this screen."],["Dec 5","Ticker: the per-ticker buttons (text size, source, + and \u2715) now hide behind one small see-through gear in each ticker\u2019s corner. Tap the gear to open them, and they tuck away again after a few seconds."],["Dec 5","Ticker: every ticker has a small see-through S / M / L button that cycles its text size (small, medium, large). Each ticker remembers its own size."],["Dec 5","Ticker upgrades: score alerts for your teams (banner, short hold, buzz), close-game and overtime highlights, a Vertical scores layout and a scrolling scores rail, My teams first, saved presets (Game day, Morning, TV bar, Live now, plus your own), a next-up pill with a countdown, Night quiet mode (11pm to 6am), and hold-to-pin a game that stays put while the ticker scrolls."],["Dec 5","Ticker: a small 50% see-through tab at the top of every ticker opens a menu with the gear (all ticker settings in one pop-up), an \u24d8 help button, pause and a + button. The gear is also in Settings and on the anchored ticker bar. Controls, the tip bubble and the Click an item for details bubble are gone; the \u24d8 help now says you can tap any item for more details."],["Dec 5","Ticker, phone sideways: one big main ticker plus up to two sub tickers. Each ticker has a faint + and \u2715 in its corner, and a name tab at its top left to choose what it shows (scores, news, injuries, trades, coming up, game details or one league)."],["Dec 3","Pit Model now covers NHL and MLB too (NHL counts back-to-backs). New Pit Model track record on the Odds screen: it saves its pregame line for each game (plus the sportsbook line when loaded), grades it after the final, and compares the model with the books."],["Dec 3","Game cards now show odds on the back (flip the card): sportsbook win chances, the Pit Model line and key injuries for upcoming NFL and NBA games, and sportsbook odds for the other leagues the Odds screen covers. Tap Load odds if nothing is loaded yet."],["Dec 3","Fixed: the Odds screen could freeze when the Pit Model could not load results, because it kept retrying nonstop. It now tries once, shows what went wrong, and retries only when you tap Update."],["Dec 3","Odds screen has a search box: type a team or part of a game name to filter the list (works for sportsbook odds and Pit Model lines)."],["Dec 3","Fixed: the Odds API key box could not be pasted into (the screen refreshed while you pasted, and the box blocked paste on some browsers). It is now a normal masked text box that stays put."],["Dec 3","Pit Model now counts injuries: out, doubtful and questionable players lower their team\u2019s rating by how important they are (QB, top scorers, skill players), and the games list the key injuries it counted."],["Dec 3","New Pit Model on the Odds screen (NFL and NBA): our own win chances and fair odds built from real final scores, shown next to the sportsbook average with a flag when we disagree by 4 points or more. It also lists upcoming games with no Odds API key."],["Dec 3","Finished games now show a Post-game section on the front of the game card: Buddy, Jax and Pidge each react to the final score and say how their pick did (picks made before the game; none are invented after it)."],["Dec 3","New Odds screen in the main nav bar (after Big Games). Pick a league to see each game\u2019s win chance averaged across US sportsbooks (margin removed), the best moneyline and each book. Needs a free The Odds API key, pasted on the screen and saved on this device. One credit per league update."],["Dec 3","DIRECTV channels for ZIP 80501 are built in: the Denver locals (NBC 9, CBS 4, ABC 7, FOX 31, My20) plus ESPN, FS1, NFL, NHL, NBA, MLB, Big Ten, ACC and Altitude channel numbers. Game details show them with no loading. Update DIRECTV still lets you paste your own list."],["Dec 3","Channel search in Settings now searches all services: the channels each streaming service carries, the services that carry each channel, the SuperBox list and the DIRECTV list."],["Dec 3","Settings > TV Channels & Streaming: new Channel search box that looks through the SuperBox and DIRECTV channel lists and shows channel numbers."],["Dec 3","SuperBox Blu TV channel list is now built in (1,062 channels from your Drive SuperBox folder), so every device has it. Game details show the SuperBox channel number. Load newer SuperBox CSV replaces it on this device and Back to built-in list undoes that."],["Dec 3","Settings > TV Channels & Streaming: the streaming services list is now a drop-down button that opens and closes, so it takes less room."],["Dec 3","SuperBox Blu TV now always counts for every NFL, NBA League Pass, MLS, MLB, NHL and ESPN+ game, even when the channel is missing from your loaded list."],["Dec 3","Settings > TV Channels & Streaming: new Update DIRECTV button next to the ZIP. It opens DIRECTV\u2019s local channel lookup and lets you paste the list back in. Game details then show the DIRECTV channel number for each game\u2019s channel."],["Dec 3","Added SuperBox Blu TV as a streaming service. Settings has a new TV Channels & Streaming section: tick your services, save your local ZIP (for DIRECTV local channels) and load a SuperBox channel list from a CSV file. Games on channels in your SuperBox list show a check."],["Dec 1","Rosters: new Full roster button loads the whole team (number, name, position, age, height, weight, experience) and a Download roster (CSV) button saves just that team."],["Dec 1","Game Champ has a new Rosters tab in Visuals: players by position with jersey number and their stats from this game, for either team (live and finished games)."],["Dec 1","My teams now opens a search box: type a team or league, tap to add or remove teams, and switch \u201conly my teams\u201d on or off."],["Dec 1","My teams moved off the filter bar and into Settings (gear), just above Leagues. It is also in the ticker gear menu."],["Nov 30","Fixed: the game names on the Timeline stay on screen again when you scroll sideways to the current time."],["Nov 30","Game Champ visuals: tappable win probability, lead tracker, momentum meter, team radar, football drive chart and basketball shot chart."],["Nov 30","Game Champ visuals: bar charts for team stats, QB passing yards with completion rings, rushing and receiving leaders, run vs pass mix, and points by period."],["Nov 30","Game card back: the single highlight stat is now a Highlights section with Player of the game, Offensive player, Defensive player and the latest score, each with a stat line."],["Nov 29","Game Champ: a big pop-up companion for any one game. Tap the small trophy on any matchup, or the Game Champ button on a game card. It shows the live score, who has the ball, a pick-the-winner box, your record, Buddy, Jax and Pidge, win probability, stats and plays."],["Nov 29","Fixed: with the ticker bar at the top, the Timeline header no longer covers the first game row."],["Nov 29","Buddy starts off. Tap the dog button at the bottom left to bring him in for tips. The anchored ticker bar now starts at the top with all leagues."],["Nov 29","Settings: Tools and Update moved to the top, right under the light/dark switch."],["Nov 29","Pull-down shade menu: the logo and screen tabs fold behind one slim bar. Choose Tabs or Pull-down shade in Settings under Menu style. Shade is the default on TV browsers."],["Nov 29","Timeline layout, Today view: live games sit at the top, upcoming next, finished games drop to the bottom."],["Nov 29","Live screen: Update button, and a small football next to the team with the ball."],["Nov 29","Football field graphic is now high resolution with yard numbers, 5-yard lines, hash marks, a line of scrimmage and a first-down line."],["Nov 29","Schedule timeline, today only: live games stay at the top, upcoming games next, and finished games drop to the bottom."],["Nov 29","Logo flip animation also plays about 3 seconds after the page opens."],["Nov 29","Tap or click the logo to play the flip-board animation."],["Nov 29","Flip-board logo animates every 30 seconds: letters flip to blank one by one, then flip back to spell The Sports Pit."],["Nov 29","Live screen: football games show who has the ball, down and distance, and a field graphic with the ball position."],["Nov 29","TV scroll buttons: big up and down buttons on the right edge for TV remotes (shown on TVs or at 150%+ display size)."],["Nov 29","Anchored ticker gear now offers Ticker controls and Leagues."],["Nov 29","Anchored ticker bar: added a gear button that opens the ticker controls."],["Nov 29","New Live screen: live game score cards and the latest finals moved there from under the Schedule timeline."],["Nov 29","Anchored ticker bar: pause, arrow and X are all the same size."],["Nov 29","Anchored ticker bar: a pause/play button now sits next to the arrow and X."],["Nov 29","Anchored ticker bar: the arrow and X float over the ticker on a faint 25% see-through box, with no solid dark patch."],["Nov 29","Anchored ticker bar: the arrow and X buttons have no box, so they blend into the bar."],["Nov 29","Anchored ticker bar: the date and time are gone, so there is more room for the ticker."],["Nov 29","Schedule: the Live & next up strip is off by default. Turn it back on in Settings if you miss it."],["Nov 29","Anchored ticker bar now sits at the top, with an up/down arrow on it to move it to the bottom. Tap the arrow again, or Bar at in Ticker controls, to undo."],["Nov 29","Back of a game card: a Highlight stat now sits at the top and the Buddy, Jax and Pidge opinions moved to the bottom."],["Nov 29","Ticker: pausing stops right where it is and Play carries on from there, instead of jumping back to the start."],["Nov 29","Ticker: banners say Click an item for details, and the ticker only pauses from its Pause button, not when the cursor is on it."],["Nov 29","The light/dark icon now flips between a sun and a moon, and Settings has Display size (100% to 200%) to magnify the site."],["Nov 29","The version number now shows in white next to the logo on the main screen."],["Nov 29","Settings: Appearance is now at the top, and the light/dark button says Switch to dark or Switch to light to match the current mode."],["Nov 29","Ticker: a pause/play button now sits in the title of every ticker banner."],["Nov 29","Ticker controls: Tickers on is now a button that opens a pop up with checkboxes and All at the top."],["Nov 29","TV mode: a clear red Exit TV mode button, and the remote Back or Esc key leaves TV mode."],["Nov 29","TV ticker: a pause/play button beside the pen, and the ticker now scrolls by script so TVs that stall it still move."],["Nov 29","TV mode: the ticker keeps moving when the remote cursor sits on it. Add ?nobuddy to the link to hide Buddy on a TV."],["Nov 29","Ask Buddy upgrade: what is on your TV services, plan my day, catch me up, injuries by player, pick record, game cards in answers, follow-up buttons, recent questions, a mic button and fewer buttons."],["Nov 29","Rally Buddy routines are gone from Ask Buddy."],["Nov 29","Leagues moved into Settings (the gear) and out of the screen menu. The schedule still follows the leagues you pick there. The gear is now on the Ticker screen too."],["Nov 29","The Menu button is gone. Live scores, Jerseys, Ticker, TV mode, Options and the time zone picker are now at the top of Settings (the gear). Light / dark mode has its own half-moon button next to the gear."],["Nov 29","Game cards: every card now has a yellow Tap for More Info button. Today's pick banner opens its game card when you tap it anywhere."],["Nov 29","Timeline game bars in dark mode now use white text on a deeper version of each league color, so they are easier to read."],["Nov 29","More ways to group leagues: the Leagues list now has Quick picks (Playing today, Major US pro, College sports, Women's sports, Individual sports, Big tournaments, World Cup road), By sport groups, and many Soccer groups (Big 5, England, Europe cups, second tiers, North America, South America, Asia and Pacific, women's). Pick any leagues and save them as your own named group. Leagues are listed under their sport."],["Nov 29","Added event sports: PGA, LPGA, LIV and DP World golf, Formula 1, NASCAR, IndyCar, UFC, PFL, and ATP and WTA tennis. Each event shows as one row (like Qatar Grand Prix at Lusail) with the channel; golf and tennis show one row per day. Pick them in Leagues, or find them in Golf, Racing, Combat sports and Tennis groups."],["Nov 29","Added 60+ leagues from the ESPN feed: WNBA, college basketball, college hockey, baseball, softball, lacrosse, volleyball, CFL, UFL, PLL, NLL, MLB live, the World Cup, Euros, Copa America, Nations League, women's soccer, lower English leagues and many more soccer leagues. Main ones show in All leagues; the rest show when you pick them in Leagues (or when your teams play). College games show ranked teams and Colorado teams."],["Nov 29","Schedule redesign: new Time blocks layout (in the Layout drop-down) groups games under big start times with a countdown, a yellow Now line, \"games at once\" and overlap flags for games you pinned. The TV networks layout now has a header per network (first to last game, on your plan) with a row of game tiles that show live score, countdown or time. Timeline, List and the others are still there."],["Nov 29","Schedule: new TV networks layout (pick it in the Layout drop-down). It lists every TV network first, with a game count, and tapping one jumps to it. Under each network are its games in time order."],["Nov 29","Scores: new Today tab (now the first one) lists today’s games in three groups: Live now, Coming up today and Final, with scores for live and finished games. An Update button refreshes the scores. Yesterday and Last 7 days are still there."],["Nov 29","Game cards: players to watch now show jersey numbers (and positions on the back), so you know who to look for when you watch. Injury watch shows numbers too."],["Nov 29","Game cards: an Update button on the back of the card (for games that are not finished) reloads the game data in place, and shows when it was last updated."],["Nov 29","Game cards: new Players to watch. The front shows a Watch line with each team\u2019s top players, and the back lists each team\u2019s leaders with their stats plus an injury watch. It fills in once ESPN\u2019s game data loads."],["Nov 29","Schedule: the Game column on the Timeline is wider so team names fit. Opening a game now has a Game card button at the top that opens the flippable game card."],["Nov 29","Schedule week grid: the game columns are wider (and the game text a bit larger) so each game has more room. Scroll sideways to see all days."],["Nov 29","Standings: the league buttons are now a drop-down so the screen is cleaner."],["Nov 29","Ticker: the news line is bigger and bolder so it is easier to read."],["Nov 29","Ticker controls: new Layout option \"Single: all in one line\" removes the separate news line under the single ticker, so everything (scores, news, injuries, trades) is in one combined ticker. Turn it off to bring the news line back."],["Nov 29","Ticker screen: the Leagues button at the top is gone (leagues are all in Controls). A pen icon in its place turns on reorder mode, which shows the up and down arrows and drag handles on the ticker stack. Tap the pen again to hide them and go back to the normal tickers."],["Nov 29","Ticker stack: every row has small up and down arrows (and a drag handle) on the right to reorder the tickers, in both the By league and By type layouts. Controls now has Sports buttons (Football = NFL and college football, Basketball, Hockey, Baseball, All soccer) and a Tickers on list showing every league ticker so you can turn each one on or off."],["Nov 29","The Ticker now shows injuries (players who are out or day-to-day, your teams first) and recent trades, in each league and as their own rows. New Ticker controls: Include now has Injuries and Trades buttons, and a new Show in games group lets you turn the channel, local TV, uniforms, game notes, team streaks and Today\u2019s pick on or off."],["Nov 29","Tapping a game on the schedule (and the live strip, Today\u2019s pick and the other lists) now opens a game card like the Big Games cards. The front shows a significance meter (Marquee game, Worth watching or Low-key game) with why it matters, or a note when it is not a must-watch. Tap the card to flip it for stats, storyline, season series and players. Game details and channels is a button on the back."],["Nov 29","The News screen now has Injuries and Trades tabs. Injuries lists every player the NFL, NBA, NHL and MLB report as out or day-to-day with the injury, the expected return date and the latest note (filters: All, Out, Day-to-day, My teams). Trades shows the newest trades, with an All roster moves button for signings, waivers and call-ups. Both follow your league selection and update when you tap Update."],["Nov 29","The ticker now mixes in more scores and news: each league shows recent scores (last 3 days, live games first), its latest headlines and only the next few games and details, woven together instead of a wall of schedule. News now also shows in TV mode, the anchored bar and single-line ticker."],["Nov 29","Cleaned up the footer text and the Ticker note: both now describe how the site works today (live standings and news, the Update news button) instead of the old prototype wording."],["Nov 29","Flipped game cards now show a Season series section: the record between the two teams this season with each game\u2019s score (falls back to games found on this page when the feed has none). It stays hidden when Hide scores is on."],["Nov 29","The Ticker now has a Leagues button in the top bar (next to Controls) that opens the league picker right there, so you can change leagues without leaving the Ticker. The Controls panel also has a Leagues button showing which leagues you are following."],["Nov 29","The Ticker now shows the sport in smaller text next to each league name (Football, Basketball, Hockey, Baseball or Soccer)."],["Nov 29","New \u21bb Update buttons on the Big Games screen (refreshes scores, highlights and players of the week) and on the News screen (checks every league for new headlines)."],["Nov 29","Lots more soccer: Bundesliga, Serie A, Ligue 1, Champions League, Europa League, Conference League, Championship, Eredivisie, Liga Portugal, Belgium, Scotland, Turkey, Brazil, Argentina, NWSL, Libertadores, Sudamericana and the big domestic cups are now on the schedule, ticker and live scores (Leagues menu). The Standings screen now has tables for MLS, the Premier League, La Liga, Liga MX, Bundesliga, Serie A, Ligue 1 and the Champions League and Europa League league phase, with points, goal difference and the Champions League, relegation and Liguilla lines."],["Nov 29","Premier League, La Liga and Liga MX now update live from the same feed as the other leagues: new games, kickoff times, channels, live scores and finals are added automatically (the soccer schedule used to stop in October)."],["Nov 29","Ask the Doodle got smarter and friendlier: it now knows nicknames like CU Buffs, Avs and Nugs, says when a team has no game today, and answers about the right team instead of repeating the top game. New Buddy, Jax and Pidge buttons let you ask everyone (Buddy answers first, then Jax or Pidge or both jump in) or just one of them."],["Nov 29","The Ticker screen now reminds phone users that turning the phone sideways gives one big combined ticker."],["Nov 29","Jax has a brand new look: richer shaded art, thick round glasses and all six faces and six outfits redrawn to match Buddy."],["Nov 29","Buddy has a brand new look: richer shaded art with a curly mane, bigger eyes and a number 15 jersey. All his faces and outfits (suit, winter gear, referee, party hat) were redrawn to match."],["Nov 29","Meet Parlay the Pigeon (Pidge): a city pigeon who treats every game like a street crossing and loves a bold pick. He interrupts with stats and stadium facts, has a Pidge says take on flip cards, joins the Buddy vs Jax debate, builds a Pidge\u2019s parlay from the next few games and has his own spot on the scoreboard. He bets pretend bird seed only, never money."],["Nov 29","Meet Jax the Cat: a calm, brainy golden tabby in thick glasses who loves Colorado but keeps feelings out of the math. Flip cards now have a Jax says take next to Buddy\u2019s, the Ask screen has a Buddy vs Jax debate and a running scoreboard of whose picks were right, and Jax has his own outfits (Settings has a Jax outfit button) and a higher-pitched talking voice."],["Nov 29","New Rally Buddy mode on the Ask screen: tell Buddy what you need (a first down, a field goal, a stop, free throws, a power play, a run, overtime) and he performs his lucky routine step by step, with a new face for each step."],["Nov 29","Buddy has a backstory: a goldendoodle from Longmont, Colorado who is a Colorado dog no matter whose game it is. Ask him who he is, for a story, about his jersey number 15, his lucky rituals, his cat rival Professor Whiskers or his catchphrases. There is an About Buddy section on the Ask screen (and a button in Settings). He sneaks in a Buddy fact every few answers, adds his superstitions to his picks and says \u201cTail-spin!\u201d for big upsets."],["Nov 29","Ask Buddy: the flying desk graphic is gone. Buddy and his current face now sit at the top with a retro game text box that types out each answer letter by letter with little talking blips (tap the box to skip, speaker button to mute). Chat history stays below."],["Nov 29","Standings team details now say games back in the conference for NBA teams (it was labeled as a division gap)."],["Nov 29","Buddy now has seven new faces: sad, shocked, laughing, winking, fired up, sleepy and love-eyes. He shows them in his picks (laughs when he called it, looks shocked at an upset, sad when a coin flip goes the wrong way) and at the Ask desk (laughs at jokes, gets fired up about hot teams, winks at predictions)."],["Nov 29","New Ask Buddy screen: Buddy runs a flying sports news desk in a suit. Ask about a team, who wins tonight, who is hot or cold, a hot take or a joke. Flip cards now have Buddy\u2019s take and an MVP vote, and Buddy has outfits: a suit, winter gear, a referee shirt and a game-day party hat that change by screen and season (or pick one in Settings)."],["Nov 29","Big Games cards now flip with a tap to show team stats, storyline, win probability, top players and highlights, plus a new Last week tab. The Ticker has a When setting: All, Yesterday, Today, Tomorrow or Next week."],["Nov 29","New Standings screen with divisions, playoff picture, hot and cold streaks and team details, plus a new icon menu to switch screens."],["Nov 29","TV mode asks for full screen right away, and retries on your first tap if the browser said no."],["Nov 29","Fixed the league buttons (NFL, NBA, NHL, MLB, MLS) in the team color picker not switching."],["Nov 29","Fixed the Close button in Settings not working after picking a team color."],["Nov 29","Buddy\u2019s tail is now fur-colored with an outlined pom-pom."],["Nov 29","Buddy\u2019s tail wags extra fast when he\u2019s excited about a big game."],["Nov 29","Buddy now has a wagging pom-pom tail."],["Nov 29","Team colors in Settings are now tap buttons: pick a league, then tap your team and the whole site changes to its colors."],["Nov 29","Buddy now introduces himself as Buddy \u201cThe Sports Doodle\u201d every time he pops up."],["Nov 29","Meet Buddy: a basketball-jersey dog who pops up once per screen with a short tip, plus a floating magnifying glass \u2014 tap it, then tap anything to learn what it is. Both can be turned off in Settings."],["Nov 28","New Ticker window button (Ticker controls): opens a small ticker strip in its own window that you can park over a picture-in-picture area on a TV."],["Nov 28","TV mode is full screen: just the giant ticker and a small \u2715 to exit. The bar that stays at the bottom of the page is now called Anchored ticker bar."],["Nov 28","A game in progress now still shows why it is a big game."],["Nov 28","TV mode is now one giant scrolling ticker: bigger text, no news crawl or extra bars."],["Nov 28","New Big Games screen: the biggest games Yesterday (scores, highlights, why they were big), Today and This week (why they matter), plus Players of the week. The top tabs now wrap to two lines on phones."],["Nov 28","New Scores screen: Yesterday, Last 7 days and Standings (NFL, NBA, NHL), with a My teams filter. The menu button for the live feed is now called Live scores."],["Nov 27","Yesterday and Last 7 days now have a clear title (\u201cYesterday\u2019s scores\u201d) with the game count and date."],["Nov 27","MLS teams added to the team colors list."],["Nov 27","Team colors: pick any NFL, NBA, NHL or MLB team in Settings and the site takes on its colors."],["Nov 27","Color palettes in Settings: Blue & Red, Scoreboard Green, Violet & Gold, Broncos, Nuggets, Avalanche, Rockies, Rapids, CU Buffs, or your own custom colors. Scoreboard-style numbers and a colored header bar."],["Nov 26","Swappable data layer: all feed calls go through one provider (ESPN today) so a licensed source can replace it."],["Nov 26","Game reminders, share button, favorite-team alerts, Jump to now button, standings that update themselves, remembered view and filters, light/dark switch in Settings."],["Nov 26","Arrow buttons under Today\u2019s pick to step through the picks. Settings gear with an Update button and update log."],["Nov 25","New games are added automatically as leagues publish them. Live & next up strip, wider schedule board, My teams chip, news sorted newest first, calendar links on Games of the week."],["Earlier","Leagues popup shared across screens, 4-button navigation, full-screen TV mode, grouped ticker controls, Games of the week."]];
 function siteBuild(){return fetch(location.pathname+"?x="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.text()}).then(function(s){var m=/var BUILD="([^"]+)"/.exec(s);return m?m[1]:""})}
 function newsOnce(){return Promise.all(PROV.leagues.map(function(lg){return newsFetch(lg).catch(function(){return null})})).then(function(rs){var got=[];rs.forEach(function(r){if(r)got=got.concat(r)});if(got.length){got.sort(function(a,b){return b.p-a.p});NEWS=got.concat(NEWS_KEEP);NEWS_AT=Date.now();tkAll();if(SCR==="news")drawNews()}return got.length})}
 function palHtml(){
@@ -4318,7 +4289,7 @@ function openSettings(){
     '<div class="actions"><button class="btn" type="button" id="updNow">Update now</button></div>'+
     '<div class="meta" style="margin-top:8px">Pulls the latest schedule, scores, channels and news, and loads the newest version of the site if there is one. Last update: '+esc(last)+'. Version '+BUILD+'.</div>'+
     '<div class="ulh">Schedule screen</div><div class="actions"><button class="btn" type="button" data-lnuset="1">Live &amp; next up strip: '+(pref("lnu",false)?"On":"Off")+'</button></div><div class="ulh">Menu style</div><div class="actions"><button class="btn" type="button" data-menust="tabs" aria-pressed="'+(!menuShade())+'">Tabs</button><button class="btn" type="button" data-menust="shade" aria-pressed="'+menuShade()+'">Pull-down shade</button></div><div class="meta">Pull-down shade hides the logo and screen tabs behind one slim bar to give the screens more room.</div><div class="ulh">Display size</div><div class="actions" style="flex-wrap:wrap">'+[1,1.25,1.5,1.75,2].map(function(z){return '<button class="btn" type="button" data-zm="'+z+'" aria-pressed="'+(pref("zoom",1)===z)+'">'+Math.round(z*100)+'%</button>'}).join("")+'</div><div class="meta" style="margin-top:8px">Magnifies the whole site. Handy on a TV.</div><div class="meta" style="margin-top:8px">Color palette. Pick one that matches your team. Palettes are dark; Classic Yellow follows light / dark.</div>'+palHtml()+'<div class="ulh">Data source</div><div class="meta">'+esc(PROV.name)+'. Schedule, scores, channels, news and standings all come through one data layer, so the source can be swapped without touching the screens.</div>'+'<div class="ulh">Update log</div>'+(ULOG.length?'<ul class="ulog">'+ULOG.map(function(u){return '<li><small>'+esc(dStr(u.t)+" "+tStr(u.t))+'</small>'+esc(u.m)+'</li>'}).join("")+'</ul>':'<div class="meta">Nothing yet. Updates will be listed here.</div>')+
-    ''+budHtml()+'<div class="ulh">What changed on the site</div><ul class="ulog">'+SITELOG.map(function(s){return '<li><small>'+esc(s[0])+'</small>'+esc(s[1])+'</li>'}).join("")+'</ul>';
+    '<div class="ulh">What changed on the site</div><ul class="ulog">'+SITELOG.map(function(s){return '<li><small>'+esc(s[0])+'</small>'+esc(s[1])+'</li>'}).join("")+'</ul>';
   $("sheet").classList.add("open");$("backdrop").classList.add("open");$("sheet").scrollTop=0;
   var t2=$("tzSel2");if(t2){t2.innerHTML=$("tzSel").innerHTML;t2.value=$("tzSel").value}
 }
@@ -4486,7 +4457,7 @@ try{if(screen.orientation&&screen.orientation.addEventListener)screen.orientatio
   setTimeout(tkDockRender,1200);
   setInterval(tkDockRender,10*60000);
 })();
-var SCR=load("sp_scr","tv");if(SCR!=="news"&&SCR!=="live"&&SCR!=="scores"&&SCR!=="big"&&SCR!=="stand"&&SCR!=="ask"&&SCR!=="odds")SCR="tv";
+var SCR=load("sp_scr","tv");if(SCR!=="news"&&SCR!=="live"&&SCR!=="scores"&&SCR!=="big"&&SCR!=="stand"&&SCR!=="odds")SCR="tv";
 (function(){var s=pref("tklg",{});if(Object.keys(s).some(function(k){return s[k]}))st.lg=Object.assign({},s)})();
 function lgCount(){return Object.keys(st.lg).filter(function(k){return st.lg[k]}).length}
 function drawNav(){
@@ -4719,7 +4690,7 @@ function bgYCard(g,wd){
     if(hi)h+='<div class="bgh"><b>Highlights:</b> '+hi+'</div>';
     if(tp.length)h+='<div class="bgh"><b>Top performers:</b> '+tp.join(" • ")+'</div>'}
   else if(!BGAT)h+='<div class="bgh"><small class="note">Loading highlights…</small></div>';
-  return h+pgBlock(g)+bgClose(g);
+  return h+bgClose(g);
 }
 function bgEvMatch(g,evs){
   var r=null;
@@ -4791,7 +4762,7 @@ function bgSum(g){
   }).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(s){BGSUM[k]={at:Date.now(),s:s};try{bgWatchFill()}catch(e){}return BGSUM[k]}).catch(function(){BGSUM[k]={at:Date.now(),s:null};return BGSUM[k]}).then(function(x){BGSUMP[k]=null;return x});
   return BGSUMP[k];
 }
-function bgBackAct(g){return '<div class="act"><button type="button" class="mini primary" data-fcdet="'+g.id+'">Game details and channels</button><button type="button" class="mini" data-fcbud="'+g.id+'">\ud83d\udc36 Buddy\u2019s take</button><button type="button" class="mini" data-fcjax="'+g.id+'">\ud83d\udc31 Jax says</button><button type="button" class="mini" data-fcpid="'+g.id+'">\ud83d\udc26 Pidge says</button>'+(isDone(g)?'':'<button type="button" class="mini" data-fcupd="'+g.id+'">↻ Update</button>')+'<button type="button" class="mini">Flip back</button></div>'+(BGSUM[g.id]&&!isDone(g)?'<small class="note">Card data updated '+esc(tStr(BGSUM[g.id].at))+'</small>':'')}
+function bgBackAct(g){return '<div class="act"><button type="button" class="mini primary" data-fcdet="'+g.id+'">Game details and channels</button>'+(isDone(g)?'':'<button type="button" class="mini" data-fcupd="'+g.id+'">↻ Update</button>')+'<button type="button" class="mini">Flip back</button></div>'+(BGSUM[g.id]&&!isDone(g)?'<small class="note">Card data updated '+esc(tStr(BGSUM[g.id].at))+'</small>':'')}
 function bgUpd(btn){var id=btn.getAttribute("data-fcupd"),g=GID[id];if(!g)return;var fb=btn.closest(".fcb");btn.textContent="Updating…";delete BGSUM[id];bgSum(g).then(function(){if(fb)fb.innerHTML=bgBackHTML(g);bgWatchFill();toast("Game card updated")})}
 function bgSeries(g,S,ab){
   if(pref("hide",false))return "";
@@ -5015,7 +4986,7 @@ function bgBackHTML0(g){
   }
   var vd=(S.videos||[]).slice(0,3).map(function(v){var u=v.links&&v.links.web&&v.links.web.href;return bgLink(u)?'<div class="ln"><a target="_blank" rel="noopener" href="'+esc(u)+'">▶ '+esc(bgTrim(v.headline||"Highlight",80))+'</a></div>':''}).join("");
   if(vd)h+='<div class="bgs"><b>Highlights</b>'+vd+'</div>';
-  return h+budTakeHTML(g,S)+bgBackAct(g);
+  return h+bgBackAct(g);
 }
 function bgFlip(card){
   var id=card.getAttribute("data-fc"),g=GID[id];if(!g)return;
@@ -5077,9 +5048,6 @@ $("bigScr").addEventListener("click",function(e){var b;
   if((b=e.target.closest("[data-bgt]"))){BGT=b.getAttribute("data-bgt");save("sp_bgt",BGT);drawBig();return}
   if(e.target.closest("[data-bgu]")){if(BGBUSY){toast("Already updating\u2026");return}toast("Updating big games\u2026");BGU=1;liveCatch(true).catch(function(){}).then(function(){BGAT=0;bgLoad()});return}
   if(e.target.closest("a"))return;
-  if((b=e.target.closest("[data-fcpid]"))){var pg=GID[b.getAttribute("data-fcpid")];if(pg){var pk=pidgeTake(pg);budSay(pk.t,pk.f||"cocky",true,"pidge")}return}
-  if((b=e.target.closest("[data-fcjax]"))){var jg=GID[b.getAttribute("data-fcjax")];if(jg){var jk=jaxTake(jg);budSay(jk.t,jk.f||"calm",true,"jax")}return}
-  if((b=e.target.closest("[data-fcbud]"))){var bg=GID[b.getAttribute("data-fcbud")];if(bg){var bk=budTake(bg);budSay(bk.t,bk.f||"excited",true)}return}
   if((b=e.target.closest("[data-fcupd]"))){bgUpd(b);return}
   if((b=e.target.closest("[data-fcdet]"))){openSheet(b.getAttribute("data-fcdet"));return}
   if((b=e.target.closest(".fc"))){bgFlip(b);return}
@@ -5090,745 +5058,7 @@ $("newsScr").addEventListener("click",function(e){
   var fb=e.target.closest("[data-nwf]");if(fb){var q=fb.getAttribute("data-nwf").split(":");NWF[q[0]]=q[1];drawNews();return}
   if(NWT==="inj"||NWT==="trd"){var ub=e.target.closest("[data-nwu]");if(!ub)return;var k=NWT;toast("Updating\u2026");NWD[k]=NWD[k];nwLoad(k,true).then(function(n){toast(n?"Updated":"Could not load. Check your connection and try again.");if(SCR==="news"&&NWT===k)drawNews()});return}
   if(!e.target.closest("[data-nwu]"))return;toast("Updating news\u2026");newsOnce().then(function(n){toast(n?"News updated":"Could not load news. Check your connection and try again.")},function(){toast("Could not load news. Check your connection and try again.")})});
-/* ---------- Buddy the helper + magnifying glass ---------- */
-var BUD={"happy":"buddy/jersey_happy.png","excited":"buddy/jersey_excited.png","thinking":"buddy/jersey_thinking.png","cool":"buddy/jersey_cool.png"};
-var BUDTIPS={
- tv:"Welcome to The Sports Pit! Schedule shows what is on, Scores has the finals, and Big Games finds the can\u2019t-miss matchups. Tap any game for channels, or Add to calendar to save it. Tap the magnifying glass to ask me what anything is.",
- scores:"Scores has yesterday\u2019s finals and the last 7 days. Tap any game for details. If you hide scores to avoid spoilers, tap a game to reveal it.",
- big:"Big Games picks the games worth your time. Tap any card to flip it for team stats, the storyline, highlights and top players. Yesterday and Last week cover finals, and Today and This week explain why a game matters.",
- tk:"This is the Ticker. Tap any item for details. Pull down the small tab at the top for the gear (all ticker settings), the i (help) and pause. Turn your phone sideways for a big ticker where you can add two sub tickers. TV mode makes it one giant full screen ticker with a small X to leave.",
- stand:"Standings shows every team. Switch between Divisions and the Playoff picture, tap a team for home, road and last 10, and look for the fire and snowflake chips for hot and cold streaks.",
- news:"News has the latest headlines for your leagues and favorite teams. Newest are first.",
- ask:"Ask the Doodle is my news desk. Type a question or tap a button: I will pick winners from team records, find the best game, list hot and cold teams, or tell a joke. It is all for fun, not betting advice.",
- live:"Live shows games in progress. Tap Update to refresh right now. For football I show who has the ball, the down and distance, and where the ball is on the field.",
- lg:"Pick the leagues you care about and every screen follows. Tap a league again to turn it off."
-};
-var BUDINS=[
- ["#banner,.bnl","This is Today\u2019s pick, the best game on right now or next. The Why line tells you what makes it big, like standings, rivalry, or your team."],
- ["[data-bprev],[data-bnext],.bnav","These arrows flip through the top picks for today."],
- ["[data-cal]","Add to calendar opens Google Calendar with this game filled in. You can invite friends from there."],
- ["[data-pin]","Pin a game and it jumps up the list as a pick."],
- [".bnw","The Why line explains what makes this game a big one: standings, division games, news, or your favorite team."],
- [".atop","That is me and my text box. Type a question below or tap a button and I will answer one letter at a time. Tap the box to skip ahead, or the speaker to mute my talking."],
- [".askch","A question to try. Tap it and I will answer."],
- [".buds","Buddy\u2019s take: my opinion from team records and streaks, plus an MVP vote or player to watch. Just for fun."],
- [".fc","A flip card. Tap it to flip it over for team stats, the storyline, highlights and top players. Tap again to flip back."],
- [".wtc","A game card. Tap it to open details with channels and how to watch."],
- [".scrow","A score row. Tap it for game details. If scores are hidden, tapping reveals it."],
- [".scrnav button,.navdd","This is the screen menu. Tap it to switch between Schedule, Scores, Standings, Big Games, Ticker and News. Leagues are in Settings (the gear)."],
- ["#gearBtn","Settings: colors, team palettes, Buddy on/off, update button and the change log."],
- ["#gearBtn","Settings (the gear) has Leagues, Live scores, Jerseys, TV mode, Options, time zone and updates. The half-moon button next to it switches light and dark."],
- ["[data-tvon],#tvBtn","TV mode turns the whole screen into one giant ticker. Tap the small X in the corner to leave."],
- ["[data-tvwin]","Ticker window opens a small strip you can park on a TV over a picture in picture area."],
- ["#tkBtn,[data-scr=tk]","Ticker scrolls live scores and upcoming games across the screen."],
- [".tkrow,.tkview,.tkseg",""],
- [".tools .chip,.views .chip,.chip","A filter button. Tap to turn it on or off."],
- ["#wkPicks","Games of the week: the best matchups coming up, with why they matter."],
- ["table.tbl","Standings table: wins and losses by division or conference."],
- [".strow","Tap a team to see its home and road record, last 10 and points. A star means it is one of your favorite teams. The thin bar shows how strong its record is."],
- ["h2,h3",""]
-];
-var BUDO={"anchor":{"happy":"buddy/anchor_happy.png","excited":"buddy/anchor_excited.png","thinking":"buddy/anchor_thinking.png"},"winter":{"happy":"buddy/winter_happy.png","excited":"buddy/winter_excited.png","thinking":"buddy/winter_thinking.png"},"ref":{"happy":"buddy/ref_happy.png","excited":"buddy/ref_excited.png","thinking":"buddy/ref_thinking.png"},"party":{"happy":"buddy/party_happy.png","excited":"buddy/party_excited.png","thinking":"buddy/party_thinking.png"}};
-var BUDF={"sad":"buddy/f_sad.png","shocked":"buddy/f_shocked.png","laugh":"buddy/f_laugh.png","wink":"buddy/f_wink.png","fired":"buddy/f_fired.png","sleepy":"buddy/f_sleepy.png","love":"buddy/f_love.png"};
 
-var OUTS=[["auto","Auto (by occasion)"],["jersey","Basketball jersey"],["anchor","Sports desk suit"],["winter","Winter gear"],["ref","Referee"],["party","Game-day party hat"]];
-function budMyToday(){try{var ds=dayStart(Date.now());return visible({a:ds,b:nextDay(ds)}).some(function(g){return tkMine(g)&&!isDone(g)})}catch(e){return false}}
-function budOutfit(){
-  var o=pref("budout","auto");
-  if(o!=="auto"&&BUDO[o])return o;
-  if(o==="jersey")return "jersey";
-  if(SCR==="ask"||SCR==="news"||SCR==="big"||SCR==="stand")return "anchor";
-  if(SCR==="scores")return "ref";
-  if(budMyToday())return "party";
-  var m=new Date().getMonth();
-  return (m>=10||m<=2)?"winter":"jersey";
-}
-function budImg(mood){var o=budOutfit(),m=budBase(mood);if(o!=="jersey"&&BUDO[o])return BUDO[o][m]||BUDO[o].happy;return BUD[m]||BUD.happy}
-function budBase(m){return BUDF[m]?"happy":(m||"happy")}
-function budFaceTag(f){return BUDF[f]?'<img class="bface" alt="" src="'+BUDF[f]+'">':""}
-function budPic(base,f,who){return (who==="jax"||who==="pidge")?'<span class="bpic"><img alt="" src="'+whoImg(who)+'">'+whoFaceTag(who,f)+'</span>':'<span class="bpic"><img alt="" src="'+base+'">'+budFaceTag(f)+'</span>'}
-function budOutLab(){var o=pref("budout","auto"),r=OUTS.filter(function(x){return x[0]===o})[0];return r?r[1]:OUTS[0][1]}
-function budOutNext(){var o=pref("budout","auto"),i=0;OUTS.forEach(function(x,k){if(x[0]===o)i=k});setPref("budout",OUTS[(i+1)%OUTS.length][0])}
-function hsh(s){var h=0;s=String(s);for(var i=0;i<s.length;i++)h=(h*31+s.charCodeAt(i))|0;return Math.abs(h)}
-function pickN(a,seed){return a[hsh(seed)%a.length]}
-function stFind(lg,ab,nm){var c=SD[lg];if(!c||!c.d)return null;var a=String(ab||"").toUpperCase(),n=nrm(nm);return c.d.filter(function(r){return String(r.ab).toUpperCase()===a||nrm(r.n)===n})[0]||null}
-function budStreak(r,ab){var m=/^([WL])(\d+)$/.exec((r&&r.sk)||"");if(!m||+m[2]<3)return "";return m[1]==="W"?ab+" has won "+m[2]+" straight":ab+" has lost "+m[2]+" straight"}
-function budTake(g){
-  var o={t:"",pk:"",f:""};
-  if(STCFG[g.lg]&&!SD[g.lg])stLoad(g.lg,false);
-  var A=stFind(g.lg,g.aa,g.an),H=stFind(g.lg,g.ha,g.hn),bias=isCO(g)?"Full disclosure, I’m a Colorado dog, so I’m biased. ":"";
-  if(!A||!H){
-    var w=whyList(g).filter(function(x){return x!=="In progress now"})[0];
-    o.f="thinking";o.t=w?"I can’t sniff out the standings for this one yet. What I do know: "+w+".":"I don’t have the standings for this one yet. Tap again in a moment.";
-    return o;
-  }
-  var edge=g.lg==="NBA"?0.04:(g.lg==="MLS"?0.06:0.03);
-  var fa=stFrac(g.lg,A),fh=stFrac(g.lg,H)+edge,d=fh-fa,ad=Math.abs(d),hp=d>=0;
-  var P=hp?H:A,Q=hp?A:H,pa=hp?g.ha:g.aa,qa=hp?g.aa:g.ha;
-  o.pk=pa;pickRec(g,"b",pa);
-  var strength=ad<0.05?"a true coin flip":(ad<0.13?"a lean":"a strong lean");
-  var notes=[budStreak(P,pa),budStreak(Q,qa)].filter(function(x){return x});
-  var nt=notes.length?" "+notes.join(" and ")+".":"";
-  var hedge=pickN(["Just for fun, I’m a dog, not a bookie.","Take it with a bag of treats.","Tail says yes, brain says maybe."].concat(BUDLORE.hedge),g.id);
-  if(isDone(g)&&g.sc&&showSc(g)){
-    var hw=g.sc.h>g.sc.a,wa=hw?g.ha:g.aa,mg=Math.abs(g.sc.h-g.sc.a),big=({NFL:17,CFB:21,NBA:20,NHL:4,MLS:3})[g.lg]||15,right=wa===pa;
-    o.f=right?"laugh":(ad>=0.13?"shocked":"sad");var lead=right?pickN(["Called it. ","Right on the money. ","That one went to form. "],g.id):(ad>=0.13?pickN(["Tail-spin! What an upset. ","Did not see that coming. "],g.id):pickN(["Close call and it went the other way. ","Coin flip, and the coin said no. "],g.id));
-    o.t=bias+lead+wa+" won by "+mg+(mg>=big?", a real blowout":"")+". Going in I liked "+pa+" ("+stRec(g.lg,P)+" vs "+stRec(g.lg,Q)+")."+nt;
-    return o;
-  }
-  o.f=ad<0.05?"thinking":(ad<0.13?"wink":"fired");o.t=bias+pa+" is my pick, "+strength+". "+stRec(g.lg,P)+" against "+stRec(g.lg,Q)+(hp?", and they have the home crowd":", even on the road")+"."+nt+" "+hedge;
-  return o;
-}
-function budMvp(g,S){
-  try{
-    var ld=S.leaders||[];if(!ld.length)return "";
-    var hdr=S.header&&S.header.competitions&&S.header.competitions[0],cs=(hdr&&hdr.competitors)||[],wid=null;
-    if(isDone(g)){var w=cs.slice().sort(function(a,b){return Number(b.score)-Number(a.score)})[0];wid=w&&w.team&&w.team.id}
-    var L=ld.filter(function(x){return !wid||(x.team&&x.team.id===wid)})[0]||ld[0];
-    var cat=(L.leaders||[])[0],p=cat&&(cat.leaders||[])[0];
-    if(!p||!p.athlete)return "";
-    return (isDone(g)?"My MVP vote: ":"Player to watch: ")+(p.athlete.displayName||p.athlete.shortName||"")+" ("+(p.displayValue||"")+(cat.displayName?", "+cat.displayName:"")+").";
-  }catch(e){return ""}
-}
-function budTakeHTML(g,S){
-  var t=budTake(g),m=budMvp(g,S);
-  var jt=jaxTake(g);return '<div class="bgs buds"><b>🐶 Buddy’s take</b><p>'+esc(t.t)+(m?'<br>'+esc(m):'')+'</p></div><div class="bgs buds"><b>🐱 Jax says</b><p>'+esc(jt.t)+'</p></div><div class="bgs buds"><b>🐦 Pidge says</b><p>'+esc(pidgeTake(g).t)+'</p></div>';
-}
-function pgBlock(g){
-  try{
-    if(!isDone(g)||!g.sc||!showSc(g)||g.sc.a==null||g.sc.h==null)return "";
-    var a=Number(g.sc.a),h=Number(g.sc.h);if(isNaN(a)||isNaN(h))return "";
-    var tie=a===h,hw=h>a,wa=tie?"":(hw?g.ha:g.aa),mg=Math.abs(a-h),hi=Math.max(a,h),lo=Math.min(a,h);
-    var big=({NFL:17,CFB:21,NBA:20,NHL:4,MLS:3})[g.lg]||15,blow=mg>=big,close=mg<=({NFL:3,CFB:3,NBA:3,NHL:1,MLS:1})[g.lg]||mg<=1;
-    var PK=load("sp_picks",{})[g.id]||{},coW=!tie&&CO.indexOf(g.lg+":"+wa)>-1,coL=!tie&&!coW&&isCO(g);
-    var sc=hi+"-"+lo,b,j,p;
-    if(tie){
-      b=["wink","A tie, "+a+"-"+h+". Nobody lost, so I wag for both teams."];
-      j=["thinking","A draw is a result too. It tells us the two sides were closely matched."];
-      p=["wide","A tie?! My parlay leg has no idea what to do with this. Seeds on hold."];
-    }else{
-      if(PK.b)b=PK.b===wa?["laugh","Called it! "+wa+" won "+sc+(blow?", and it was not close.":".")+" Tail wag for me."]:[blow?"shocked":"sad","Tail-spin! "+PK.b+" was my pick and "+wa+" won "+sc+(close?". So close.":". Next time.")];
-      else b=coW?["love","Woof! "+wa+" won "+sc+" and that is a Colorado win. Best tail wags of the day."]:coL?["sad","Ouch. "+wa+" took it "+sc+". We bounce back, Colorado style."]:[blow?"shocked":(close?"fired":"wink"),wa+" wins "+sc+(blow?". What a blowout!":(close?". What a nail biter!":". Nice game."))];
-      if(PK.j)j=PK.j===wa?["smug","Result check: "+wa+" won. I had "+PK.j+". The numbers held up. I will try not to gloat."]:["unimpressed","I had "+PK.j+" and "+wa+" won "+sc+". The reasoning was sound and the game disagreed anyway."];
-      else j=[blow?"surprised":"amused",wa+" won "+sc+(blow?". A blowout is rare enough to be worth noting.":close?". A margin of "+mg+" is within the noise, so I call it a good game.":". One game is a small sample, but they earned it.")];
-      if(PK.p)p=PK.p===wa?["grin","Parlay check: my leg "+PK.p+" hit! Pay the pigeon, in seeds."]:["shocked","Leg busted! I had "+PK.p+". A good pigeon steps back to the curb and tries again."];
-      else p=[blow?"wide":"smug",wa+" on the board, "+sc+"."+(blow?" That game crossed the street and never looked back.":" Seeds say we run it back next week.")];
-    }
-    var rows=[["buddy","Buddy",b],["jax","Jax",j],["pidge","Pidge",p]].map(function(x){
-      return '<div class="pgl"><span class="bpic"><img alt="" src="'+(x[0]==="buddy"?BUDO.anchor.happy:whoImg(x[0]))+'">'+(x[0]==="buddy"?budFaceTag(x[2][0]):whoFaceTag(x[0],x[2][0]))+'</span><div><strong>'+x[1]+':</strong> '+esc(x[2][1])+'</div></div>';
-    }).join("");
-    return '<div class="pgr"><b>🎙️ Post-game with Buddy, Jax and Pidge</b>'+rows+'</div>';
-  }catch(e){return ""}
-}
-var ASKL=[],ASKBUSY=false;
-var RALCH=["We need a first down!","Field goal time!","Touchdown!","Need a stop!","Free throws!","Power play!","We need a run!","Overtime!"];
-var ASKCH=["What’s on tonight?","Plan my day","Catch me up","Who wins tonight?","Who’s hot right now?","Tell me a joke","Anyone hurt?","Pick record","Best game to watch?","What does Jax think?","What does Pidge think?","Pidge’s parlay","Buddy vs Jax","Hot take","Who’s cold?","Broncos?","Nuggets?","CU Buffs?","Who are you?","Tell me a story"];
-var BUDLORE={
-bio:[
-"Buddy “The Sports Doodle” is a goldendoodle from Longmont, Colorado, and he is a Colorado dog no matter where you are watching from. New York, Texas or Tokyo, he is still a Longmont dog.",
-"He grew up in a Longmont garage with a radio that only got one station, and it was always the game. He learned to read standings by chewing the sports page and drew plays on napkins with a crayon, which is how he became The Sports Doodle.",
-"His jersey is number 15, a hand-me-down from when he was a puppy. He has never explained why the number matters. He just says “you had to be there.”",
-"Rituals: the same spot on the couch, one lucky treat before every kickoff and three tail wags for luck. He trusts the wag count more than the stats.",
-"Flaws: he gets way too excited, hates early kickoffs and loses the plot the second a squirrel shows up.",
-"Jax the Cat: a golden tabby in thick glasses who lives across the street. He is calm, brainy and neutral. He loves Colorado but keeps his feelings out of the math, so he often disagrees with Buddy. He is right more often than Buddy admits.",
-"Parlay the Pigeon, Pidge for short: a city pigeon with a green visor and a gold chain who treats every game like a street crossing. He loves a bold pick, a parlay and a stat about turf. He only bets pretend bird seed.",
-"Catchphrases: he opens with “Woof! Buddy ‘The Sports Doodle’ here, live from Longmont.” He closes with “That’s the show. Keep your tail up!” And a big upset gets a loud “Tail-spin!”",
-"Everything they say is for fun. Buddy is a dog, Jax is a cat and Pidge is a pigeon, and none of them is a bookie."],
-lore:[
-"I once got kicked out of a Rockies game for barking at an umpire. In my defense, it was a terrible call.",
-"My first word was “ball.” My second word was “again.”",
-"The garage I grew up in, in Longmont, had a radio that only got one station. It was always the game. I never learned another.",
-"Every winter I check the weather before the schedule. Snow delay means I am in.",
-"I once chased a squirrel through an entire second quarter. I don’t know the score. I regret nothing.",
-"Jax picked against me last week and lost. He has not mentioned it. I have mentioned it nine times.",
-"I own exactly one lucky treat. It is gone by kickoff. The luck stays.",
-"Longmont has a great view of the Front Range, and I have never once looked at it during a game."],
-hedge:["My tail wag count says so. Not science.","I had my lucky treat, so I feel good about it.","Same couch spot as last time, so the vibes are right.","Jax picked the other side, which only makes me surer."],
-think:["Sniffing around…","Checking the standings…","Chasing a squirrel… I mean, the data…","Asking Jax… he says to check the sample size…"],
-season:function(){var m=new Date().getMonth();return m<2||m===11?"Snow outside and playoffs on the screen. Perfect.":m<4?"Mud season and brackets. Paws filthy, brain full.":m<6?"Playoff hockey and hoops, and I am still not tired.":m<8?"Preseason hope. Every team has hope right now.":m<10?"Football weather. Crisp air, big games, one treat per quarter.":"Cold paws, hot takes and the stretch run. This is my season."}
-};
-var RALLY=[];
-var ASKRIT=null,ASKCB=null;
-function rallyFind(s){for(var i=0;i<RALLY.length;i++)if(RALLY[i][0].test(s))return RALLY[i][1];return null}
-function askRoutine(steps){
-  var i=0,top=$("askTop");
-  function next(){
-    if(i>=steps.length){if(top)top.classList.remove("rit");return}
-    var st=steps[i++];
-    askSay(st[1],st[0],"",next,st[3]);
-    if(top){if(st[2])top.classList.add("rit");else top.classList.remove("rit")}
-  }
-  next();
-}
-var JAXB={"sweater":"jax/sweater.png","blazer":"jax/blazer.png","winter":"jax/winter.png","ref":"jax/ref.png","party":"jax/party.png","scholar":"jax/scholar.png"};
-var JAXF={"smug":"jax/f_smug.png","thinking":"jax/f_thinking.png","amused":"jax/f_amused.png","surprised":"jax/f_surprised.png","unimpressed":"jax/f_unimpressed.png"};
-var JOUTS=[["auto","Auto (by occasion)"],["sweater","Sweater"],["blazer","Blazer and bow tie"],["winter","Winter gear"],["ref","Referee"],["party","Party hat"],["scholar","Cap and gown"]];
-var ASKWHO="buddy",ASKONE=null,ASKCTX=null,ASKGEN=null;
-var ASKGQ={hot:{j:"A streak is real information, just less than people think. I would still count it.",p:"Hot streak? That is a green light at the crosswalk. I am already stepping off the curb."},cold:{j:"Slumps are mostly noise. The full season tells the real story.",p:"A cold team is an underdog, and underdogs pay more. Spicy leg incoming."},take:{j:"A hot take is an opinion without a sample size. Mine come with one.",p:"My take is hotter, but the napkin is in my other wing."},lg:{j:"Standings are a summary. Games remaining matter too.",p:"Fun fact: the playing surface shapes a season as much as talent does. Pretend seeds on the top team."}};
-var ASKRX={jax:["I have nothing to add, which is rare for me.","Noted. I will check it against the data later.","Buddy covered it. I would only add: small samples."],pidge:["I would bet seeds on that. Napkin says yes.","Interesting. Does it work in a parlay?","Careful. I once crossed a street on less information."]};
-function askHash(x){x=String(x);var h=0;for(var i=0;i<x.length;i++)h=(h*31+x.charCodeAt(i))>>>0;return h}
-function askCast(q,a,cx,gn){
-  var to=pref("askto","all"),g=cx&&cx.g,sd=askHash(g?g.id:q),st=[],tx=[],NM={buddy:"Buddy",jax:"Jax",pidge:"Pidge"};
-  function add(w,f,t,r){st.push([f,t,r||0,w]);tx.push(NM[w]+": "+t)}
-  var jt=null,pt=null;try{if(g){jt=jaxTake(g);pt=pidgeTake(g)}}catch(e){}
-  var GQ=gn&&ASKGQ[gn];
-  var jq=jt?{f:jt.f,t:jt.t}:(GQ?{f:"calm",t:GQ.j}:null),pq=pt?{f:pt.f,t:pt.line}:(GQ?{f:"cocky",t:GQ.p}:null);
-  if(to==="buddy")return null;
-  if(to==="all"){
-    if(!jq&&!pq)return null;
-    add("buddy",askFace(q,a),a);var r=sd%3;
-    if(jq&&(r===0||r===2))add("jax",jq.f,jq.t);
-    if(pq&&(r===1||r===2))add("pidge",pq.f,pq.t,1);
-    return {steps:st,text:tx.join("\n")};
-  }
-  var one=to==="jax"?(jt?{f:jt.f,t:jt.t}:null):(pt?{f:pt.t?pt.f:"cocky",t:pt.t}:null);
-  if(cx&&one){var tt=cx.facts+"\n"+one.t;return {steps:[[one.f,tt,to==="pidge"?1:0,to]],text:tt}}
-  if(GQ){var ln=to==="jax"?GQ.j:GQ.p,tt2=a+"\n"+ln;return {steps:[[to==="jax"?"calm":"cocky",tt2,0,to]],text:tt2}}
-  var rx=ASKRX[to];add("buddy",askFace(q,a),a);add(to,to==="jax"?"amused":"grin",rx[sd%rx.length],to==="pidge"?1:0);
-  return {steps:st,text:tx.join("\n")};
-}
-function askWhoHTML(){
-  var cur=pref("askto","all");
-  function pic(w){
-    if(w==="buddy")return 'background-image:url('+budImg("happy")+');background-size:76px auto;background-position:-10px -11px';
-    if(w==="jax")return 'background-image:url('+jaxBaseImg()+');background-size:76px auto;background-position:-10px -9px';
-    return 'background-image:url('+PIDB+');background-size:95px auto;background-position:-38px -14px';
-  }
-  var B=[["buddy","Buddy"],["jax","Jax"],["pidge","Pidge"]].map(function(x){return '<button type="button" class="aw'+(cur===x[0]?' on':'')+'" data-askto="'+x[0]+'" aria-label="Ask just '+x[1]+'"><span class="awp" style="'+pic(x[0])+'"></span>'+x[1]+'</button>'}).join("");
-  return '<div class="askwho" id="askWho"><button type="button" class="aw all'+(cur==="all"?' on':'')+'" data-askto="all" aria-label="Ask everyone"><span class="awall">\ud83d\udc36\ud83d\udc31\ud83d\udc26</span>Everyone</button>'+B+'</div><div class="meta" style="text-align:center;margin:0 0 6px">Everyone answers by default: Buddy first, then Jax or Pidge jumps in. Tap a friend to ask just them.</div>';
-}
-var ASKHI={all:["excited","Okay, the whole crew is here. I answer first, then Jax or Pidge jumps in.","buddy"],buddy:["excited","Woof! Just me. Ask away.","buddy"],jax:["smug","Ask me. I will cite my sources.","jax"],pidge:["cocky","Got a game? I have got a napkin.","pidge"]};
-function askTo(m){
-  setPref("askto",m);
-  document.querySelectorAll("#askWho .aw").forEach(function(b){b.classList.toggle("on",b.getAttribute("data-askto")===m)});
-  var h=ASKHI[m]||ASKHI.all;askSay(h[1],h[0],"",null,h[2]);
-}
-function jaxOutfit(){
-  var o=pref("jaxout","auto");if(o!=="auto"&&JAXB[o])return o;
-  if(SCR==="ask")return "scholar";
-  if(SCR==="news"||SCR==="big"||SCR==="stand")return "blazer";
-  if(SCR==="scores")return "ref";
-  if(budMyToday())return "party";
-  var m=new Date().getMonth();return (m>=10||m<=2)?"winter":"sweater";
-}
-function jaxBaseImg(){return JAXB[jaxOutfit()]||JAXB.sweater}
-function jaxFaceTag(f){return JAXF[f]?'<img class="jface" alt="" src="'+JAXF[f]+'">':""}
-function jaxOutLab(){var o=pref("jaxout","auto"),r=JOUTS.filter(function(x){return x[0]===o})[0];return r?r[1]:JOUTS[0][1]}
-function jaxOutNext(){var o=pref("jaxout","auto"),i=0;JOUTS.forEach(function(x,k){if(x[0]===o)i=k});setPref("jaxout",JOUTS[(i+1)%JOUTS.length][0])}
-function pickRec(g,k,pk){
-  if(!g||!pk||isDone(g)||isLive(g))return;
-  var P=load("sp_picks",{}),e=P[g.id]||(P[g.id]={t:Date.now()});if(e[k])return;e[k]=pk;
-  var ks=Object.keys(P);if(ks.length>80){ks.sort(function(a,b){return P[a].t-P[b].t});ks.slice(0,ks.length-80).forEach(function(x){delete P[x]})}
-  save("sp_picks",P);
-}
-function jaxScore(){
-  var P=load("sp_picks",{}),b=0,j=0,p=0,n=0;
-  Object.keys(P).forEach(function(id){var g=GID[id],e=P[id];if(!g||!e.b||!e.j||!isDone(g)||!g.sc||g.sc.h===g.sc.a)return;var w=g.sc.h>g.sc.a?g.ha:g.aa;n++;if(e.b===w)b++;if(e.j===w)j++;if(e.p===w)p++});
-  var ph=0,pn=0;
-  load("sp_parl",[]).forEach(function(q){var ok=true,dn=true;q.ids.forEach(function(id,i){var g=GID[id];if(!g||!isDone(g)||!g.sc||g.sc.h===g.sc.a){dn=false;return}var w=g.sc.h>g.sc.a?g.ha:g.aa;if(w!==q.pk[i])ok=false});if(dn){pn++;if(ok)ph++}});
-  return {b:b,j:j,p:p,n:n,ph:ph,pn:pn};
-}
-function jaxScoreText(){var s=jaxScore();return s.n?"Scoreboard: Buddy "+s.b+", Jax "+s.j+", Pidge "+s.p+" ("+s.n+" game"+(s.n>1?"s":"")+" judged)"+(s.pn?". Pidge’s parlays: "+s.ph+" of "+s.pn+" hit":""):"Scoreboard: Buddy 0, Jax 0, Pidge 0. Picks they make count once the game is final."}
-function jaxTake(g){
-  var o={t:"",pk:"",f:"calm",agree:false};
-  if(STCFG[g.lg]&&!SD[g.lg])stLoad(g.lg,false);
-  var A=stFind(g.lg,g.aa,g.an),H=stFind(g.lg,g.ha,g.hn),co=isCO(g)?"I love Colorado as much as anyone, but I try to keep my feelings out of the math. ":"";
-  if(!A||!H){o.f="thinking";o.t="Not enough data yet. I decline to guess, which is more than I can say for certain dogs.";return o}
-  function adj(r){var f=0.5+0.75*(stFrac(g.lg,r)-0.5),m=/^([WL])(\d+)$/.exec(r.sk||"");if(m&&+m[2]>=3)f+=(m[1]==="W"?-0.012:0.012)*Math.min(+m[2],6);return f}
-  var hp=adj(H)+0.01>=adj(A),P=hp?H:A,Q=hp?A:H,pa=hp?g.ha:g.aa,qa=hp?g.aa:g.ha;
-  o.pk=pa;var bt=budTake(g);o.agree=bt.pk===pa;
-  var mq=/^([WL])(\d+)$/.exec(Q.sk||""),mp=/^([WL])(\d+)$/.exec(P.sk||""),why;
-  if(mq&&mq[1]==="W"&&+mq[2]>=3)why=qa+"’s "+mq[2]+"-game win streak is exciting, but streaks usually cool off.";
-  else if(mp&&mp[1]==="L"&&+mp[2]>=3)why=pa+"’s "+mp[2]+"-game skid should ease, because slumps rarely last forever.";
-  else why=pickN(["records are noisy, so I trust the whole season more than one week.","one game rarely tells you much, so I lean on the full sample.","the home edge is real but small, and I weigh it that way."],g.id);
-  if(isDone(g)&&g.sc&&showSc(g)){
-    var wa=g.sc.h>g.sc.a?g.ha:g.aa,ok=wa===pa;
-    o.f=ok?"smug":"unimpressed";o.t=co+"Result check: "+wa+" won. I had "+pa+" and Buddy had "+bt.pk+". "+(ok?"The numbers held up. I will try not to gloat.":"The reasoning was sound and the game disagreed anyway. That is sports.");return o;
-  }
-  pickRec(g,"j",pa);
-  if(o.agree){o.f="unimpressed";o.t=co+"For once, Buddy and I agree on "+pa+". I checked the numbers twice. I did not enjoy it."}
-  else{o.f="smug";o.t=co+"Respectfully, I disagree with Buddy. I like "+pa+" ("+stRec(g.lg,P)+" vs "+stRec(g.lg,Q)+") because "+why+" Just my read, not betting advice."}
-  return o;
-}
-function jaxDebate(g){
-  var b=budTake(g),j=jaxTake(g);
-  if(!b.pk||!j.pk)return null;
-  var pt=pidgeTake(g),st=[["excited",b.t,0,"buddy"],[j.f,j.t,0,"jax"],[pt.f,pt.line,1,"pidge"]];
-  if(j.agree){st.push(["shocked","We agree?! Quick, somebody write this down.",1,"buddy"]);st.push(["unimpressed","Please do not make a thing of it.",0,"jax"])}
-  else{
-    st.push([pickN(["shocked","fired"],g.id),pickN(["Jax! You can’t just ignore the wag count!","That is a lot of words for a no.","Numbers are fine, but my tail does not lie."],g.id),1,"buddy"]);
-    st.push([pickN(["smug","amused"],g.id),pickN(["Your tail is charming. It is not a data source.","Noted. I will check back after the final whistle.","I will be here, calmly, when the scoreboard speaks."],g.id),0,"jax"]);
-  }
-  st.push(["love","That’s the show. Keep your tail up!",0,"buddy"]);st.push(["amused","And keep your sample size up.",0,"jax"]);st.push([pickN(["grin","smug"],g.id),pickN(["And keep your parlay slip dry. Seeds on the line, folks.","Nobody ever got rich walking the sidewalk. Step into the street."],g.id),0,"pidge"]);
-  return st;
-}
-var JAXDEB=[
-[["excited","Hot take: my three-wag routine helps teams win.",1,"buddy"],["smug","Hot take: a team’s winning percentage helps teams win. The wags are optional.",0,"jax"],["shocked","Optional?! I wag every single game.",1,"buddy"],["amused","And some of those games your team lost. That is called a sample.",0,"jax"],["fired","Fine. Let the scoreboard decide.",1,"buddy"],["calm","It always does.",0,"jax"]],
-[["fired","Early kickoffs are the worst. Nobody should play before the second breakfast.",1,"buddy"],["calm","Statistically, early kickoffs are fine. The only casualty is your mood.",0,"jax"],["sad","My mood matters!",0,"buddy"],["amused","I will send a note to the league.",0,"jax"],["laugh","Please send treats with it.",1,"buddy"],["unimpressed","No.",0,"jax"]],
-[["excited","Best game day snack: a lucky treat, one per kickoff.",1,"buddy"],["thinking","Interesting claim. Sample size of one dog.",0,"jax"],["shocked","It works every time I do it!",1,"buddy"],["smug","It also works if you do nothing. That is how luck works.",0,"jax"],["laugh","I choose to believe in the treat.",1,"buddy"],["amused","I choose to believe in a snack plan with a backup.",0,"jax"]]
-];
-var PIDB="pidge/base.png";
-var PIDF={"wide":"pidge/wide.png","grin":"pidge/grin.png","thinking":"pidge/thinking.png","shocked":"pidge/shocked.png","smug":"pidge/smug.png"};
-function whoImg(w){return w==="pidge"?PIDB:jaxBaseImg()}
-function whoFaceTag(w,f){if(w==="pidge")return PIDF[f]?'<img class="pface" alt="" src="'+PIDF[f]+'">':"";return jaxFaceTag(f)}
-var PIDPOOL={
-NFL:["Some NFL stadiums use natural grass and some use artificial turf, and the surface changes how the ball bounces and how fast the field dries.","Green Bay and Chicago have played each other more times than any other pair in NFL history.","Kickers love thin air, because the ball travels farther up high."],
-NBA:["An NBA court is 94 feet long and 50 feet wide.","The Celtics and Lakers have met in the NBA Finals more than any other pair.","A basketball hoop is 10 feet high, the same in every gym."],
-NHL:["An NHL rink is 200 feet long and 85 feet wide.","The Original Six teams are Boston, Chicago, Detroit, Montreal, the New York Rangers and Toronto.","Ice is kept around 24 degrees so it stays fast but not too brittle."],
-MLB:["Fenway Park’s Green Monster is about 37 feet tall.","Yankees and Red Sox is one of the oldest rivalries in baseball.","Every ballpark has different outfield walls, so no two parks play the same."],
-MLS:["Some MLS stadiums use natural grass and some use artificial turf.","A pro soccer pitch can be 110 to 120 yards long.","Soccer clocks count up, not down, and the referee decides on stoppage time."],
-CFB:["College football has no ties: overtime keeps going until someone wins.","College rivalry games can matter more than the standings.","Home crowds in college stadiums are some of the loudest in sports."],
-ANY:["Home teams win a bit more than half of their games, but only a bit.","A pigeon can find its way home from hundreds of miles away, which is more than I can say for most favorites.","A great record in the first month does not always hold up in the second."],
-CO:["Ball Arena in Denver is home to both the Nuggets and the Avalanche.","Coors Field stores its baseballs in a humidor so they don’t dry out in the thin air.","Empower Field at Mile High sits about a mile above sea level, and the air there is thin."]
-};
-function pidgeFact(g){
-  var p=isCO(g)?PIDPOOL.CO.concat(PIDPOOL[g.lg]||[]):(PIDPOOL[g.lg]||[]).concat(PIDPOOL.ANY);
-  if(!p.length)p=PIDPOOL.ANY;return pickN(p,g.id+"p");
-}
-function pidgeTake(g){
-  var o={t:"",pk:"",f:"cocky",fact:pidgeFact(g),line:"",p:0.5,risk:false};
-  if(STCFG[g.lg]&&!SD[g.lg])stLoad(g.lg,false);
-  var A=stFind(g.lg,g.aa,g.an),H=stFind(g.lg,g.ha,g.hn);
-  if(!A||!H){o.f="thinking";o.line="Interrupting! "+o.fact;o.t="Hold on, my napkin is empty. "+o.fact+" No standings yet, so no parlay leg.";return o}
-  var fa=stFrac(g.lg,A),fh=stFrac(g.lg,H)+0.03,gap=Math.abs(fh-fa),hp=fh>=fa;
-  var fav=hp?g.ha:g.aa,dog=hp?g.aa:g.ha,bold=gap<0.12,pa=bold?dog:fav;
-  var sh=fh/(fh+fa),pr=(pa===g.ha)?sh:1-sh;
-  o.pk=pa;o.risk=bold;o.p=pr;
-  if(isDone(g)&&g.sc&&showSc(g)){
-    var wa=g.sc.h>g.sc.a?g.ha:g.aa,hit=wa===pa;
-    o.f=hit?"grin":"shocked";o.line="Interrupting! "+o.fact;
-    o.t="Parlay check: "+wa+" won. My leg was "+pa+". "+(hit?"Leg hit. Pay the pigeon, in seeds.":"Leg busted. A good pigeon steps back to the curb and tries again.")+" Also, "+o.fact;return o;
-  }
-  pickRec(g,"p",pa);
-  o.f=bold?"cocky":"smug";
-  o.line="Interrupting! "+o.fact+" My parlay leg is "+pa+(bold?", and yes, it is spicy.":".");
-  o.t="Interrupting with a fact: "+o.fact+" My leg: "+pa+(bold?", the underdog, because the numbers are close and the payoff is bigger. ":", the favorite, because the gap is wide enough to trust. ")+"Napkin math says about "+Math.round(pr*100)+"%. Pretend bird seed only.";
-  return o;
-}
-function pidgeParlay(){
-  var now=Date.now(),L=visible({a:now-3*3600000,b:now+40*3600000}).filter(function(g){return !isDone(g)&&!isLive(g)});
-  L.sort(function(a,b){return rk(a)-rk(b)||a.s-b.s});
-  var legs=[];for(var i=0;i<L.length&&legs.length<3;i++){var t=pidgeTake(L[i]);if(t.pk)legs.push({g:L[i],t:t})}
-  if(legs.length<2)return null;
-  var pr=1;legs.forEach(function(x){pr*=x.t.p});
-  var PL=load("sp_parl",[]),key=legs.map(function(x){return x.g.id}).join(",");
-  if(!PL.some(function(p){return p.k===key})){PL.push({k:key,ids:legs.map(function(x){return x.g.id}),pk:legs.map(function(x){return x.t.pk}),t:Date.now()});if(PL.length>30)PL.shift();save("sp_parl",PL)}
-  return "Parlay time! "+legs.map(function(x,i){return "Leg "+(i+1)+": "+x.t.pk+" ("+x.g.an+" at "+x.g.hn+")"+(x.t.risk?" (spicy)":"")}).join(". ")+". All "+legs.length+" legs have to hit. Napkin math says about "+Math.round(pr*100)+"%. The prize is 12 pretend seeds and bragging rights. Not real money, not advice, I’m a pigeon.";
-}
-var ASKN=0;
-function askLoreTail(a){ASKN++;if(ASKN%5===0&&a&&a.indexOf("Buddy fact")<0)return a+"\n\nBuddy fact: "+pickN(BUDLORE.lore,String(Date.now()));return a}
-var JOKES=["Why are basketball players messy eaters? They’re always dribbling.","Why was the football stadium so cool? It was full of fans.","Why did the soccer player bring string to the game? So he could tie the score.","Why did the hockey player bring a ladder? He heard the other team was going top shelf.","What did the baseball glove say to the ball? Catch you later.","What’s the loudest sport? Tennis. Everyone raises a racket.","Why do referees make terrible roommates? They keep calling fouls on the dishes.","What’s a hockey player’s favorite cheese? Swiss, because of all the holes in the defense.","Why did the Broncos fan bring a ladder? To get to Mile High.","Why did the scoreboard get a promotion? Great numbers.","My fantasy team is so bad that even I won’t sit for it, and I’m a dog.","Why can’t you trust a stadium with a secret? Too many people leaking it from the stands.","I’d be a great coach. I already know how to call a play and I never skip a walk."];
-var TAKES=["Hot take: the best seat in the house is the couch, and the best snack is whatever is closest to the couch.","Hot take: overtime should be called bonus football and every game should have some.","Hot take: halftime is the best part of the game, because that is when snacks happen.","Hot take: nobody has ever been mad at a team for scoring too much.","Hot take: the real MVP is whoever sets the thermostat right during a playoff game.","Hot take: a good tailgate beats a bad game, and a good game beats everything.","Hot take: defense wins championships, offense wins highlights, and highlights win the group chat."];
-function askTeams(){var m={};G.forEach(function(g){[[g.an,g.aa],[g.hn,g.ha]].forEach(function(p){var n=nrm(p[0]);if(!n||m[n])return;m[n]={lg:g.lg,ab:p[1],n:p[0]}})});Object.keys(SD).forEach(function(lg){((SD[lg]||{}).d||[]).forEach(function(r){var n=nrm(r.n);if(n&&!m[n])m[n]={lg:lg,ab:r.ab,n:r.n}})});return m}
-var ASKAL=[[/\bcu\b|\bbuffs?\b|\bbuffaloes\b|\bbuffs\b/,"colorado buffaloes"],[/\bavs\b/,"colorado avalanche"],[/\bnugs\b/,"denver nuggets"],[/\bniners\b/,"san francisco 49ers"],[/\bpats\b/,"new england patriots"],[/\bbroncos\b/,"denver broncos"],[/\brapids\b/,"colorado rapids"],[/\brockies\b/,"colorado rockies"],[/\bhawks\b/,"atlanta hawks"],[/\bdubs\b/,"golden state warriors"],[/\bsixers\b/,"philadelphia 76ers"],[/\bbills\b/,"buffalo bills"]];
-function askFindTeam(q){
-  var n=" "+nrm(q)+" ",T=askTeams(),best=null,bl=0;
-  for(var ai=0;ai<ASKAL.length;ai++){if(ASKAL[ai][0].test(n)){var tk=nrm(ASKAL[ai][1]),hit=T[tk]||null;if(!hit){var ks=Object.keys(T).filter(function(k){return k.indexOf(tk.split(" ").pop())>-1&&k.indexOf(tk.split(" ")[0])>-1});if(ks.length)hit=T[ks[0]]}if(hit)return hit}}
-  Object.keys(T).forEach(function(k){
-    var w=k.split(" "),nick=w[w.length-1],nick2=w.slice(-2).join(" "),len=0;
-    if(n.indexOf(" "+k+" ")>-1)len=k.length;
-    else if(w.length>1&&n.indexOf(" "+nick2+" ")>-1)len=nick2.length;
-    else if(nick.length>=4&&n.indexOf(" "+nick+" ")>-1)len=nick.length;
-    else{var ab=String(T[k].ab||"");if(ab.length>=3&&new RegExp("(^|[^A-Za-z])"+ab+"([^A-Za-z]|$)").test(q))len=ab.length}
-    if(len){var tm=T[k],bn=((CO.indexOf(tm.lg+":"+tm.ab)>-1||favs.indexOf(tm.lg+":"+tm.ab)>-1)?20:0)+(({NFL:10,NBA:10,NHL:10,MLS:10,MLB:10})[tm.lg]||0),sc=len*100+bn;if(sc>bl){bl=sc;best=tm}}
-  });
-  return best;
-}
-function askTeam(t,today){
-  var mine=G.filter(function(g){return g.lg===t.lg&&(g.aa===t.ab||g.ha===t.ab)}).sort(function(a,b){return a.s-b.s});
-  var next=mine.filter(function(g){return !isDone(g)})[0],last=mine.filter(function(g){return isDone(g)&&g.sc}).pop();
-  var r=stFind(t.lg,t.ab,t.n),L=[];
-  if(r)L.push(t.n+" are "+stRec(t.lg,r)+(r.sk?" ("+r.sk+")":"")+(r.dn?" in the "+(String(r.dn).indexOf(r.cf)===0?"":r.cf+" ")+r.dn:(r.cn?" in the "+r.cn:""))+(r.l10?", "+r.l10+" in their last 10":"")+".");
-  if(last)L.push(showSc(last)?"Last game: "+last.aa+" "+last.sc.a+", "+last.ha+" "+last.sc.h+" (Final).":"Their last game is in the books, but scores are hidden so my lips are sealed.");
-  if(next){var ds0=dayStart(Date.now()),isT=next.s>=ds0&&next.s<nextDay(ds0);L.push((today&&!isT?"No game today for the "+t.n+". ":"")+(isLive(next)?"Playing right now: ":(isT?"Today: ":"Next up: "))+(next.aa===t.ab?"at "+next.hn:"vs "+next.an)+", "+dStr(next.s)+" "+tStr(next.s)+(next.net?" on "+next.net:"")+".");ASKCTX={g:next,facts:L.join("\n")};L.push(budTake(next).t)}
-  else if(last)ASKCTX={g:last,facts:L.join("\n")};
-  if(!L.length)L.push("I know the "+t.n+" but I don’t see a game for them on the schedule right now.");
-  return L.join("\n");
-}
-function askTop(){var now=Date.now(),l=visible({a:now-3*3600000,b:now+40*3600000}).filter(function(g){return !isDone(g)});l.sort(function(a,b){return rk(a)-rk(b)||a.s-b.s});return l[0]}
-function askScan(){
-  var now=Date.now();
-  visible({a:now-3*3600000,b:now+40*3600000}).filter(function(g){return !isDone(g)&&!isLive(g)}).slice(0,24).forEach(function(g){try{jaxTake(g);pidgeTake(g)}catch(e){}});
-}
-function askStreaks(kind){
-  var all=[];Object.keys(SD).forEach(function(lg){((SD[lg]||{}).d||[]).forEach(function(r){var m=/^([WL])(\d+)$/.exec(r.sk||"");if(m&&m[1]===kind&&+m[2]>=3)all.push({lg:lg,n:r.n,k:+m[2],rec:stRec(lg,r)})})});
-  all.sort(function(a,b){return b.k-a.k});return all.slice(0,5);
-}
-function askLeague(lg){
-  var c=SD[lg];if(!c||!c.d||!c.d.length)return "I can’t reach the "+lg+" standings right now. Try me again in a minute.";
-  var d=c.d.slice().sort(stCmp(lg)),top=d.slice(0,3).map(function(r){return r.n+" ("+stRec(lg,r)+")"}).join(", ");
-  var hot=d.filter(function(r){return /^W(\d+)$/.test(r.sk||"")}).sort(function(a,b){return parseInt(b.sk.slice(1))-parseInt(a.sk.slice(1))})[0];
-  return lg+" best records right now: "+top+"."+(hot&&parseInt(hot.sk.slice(1))>=3?" Hottest team: "+hot.n+" on a "+hot.sk+" run.":"");
-}
-/* ---------- Ask Buddy upgrades (bl) ---------- */
-var ASKGM=null,ASKFU=null,ASKLG=null,ASKMORE=false,ASKSR=null;
-function askFocus(){return ASKLG&&GID[ASKLG.id]&&!isDone(ASKLG)?ASKLG:askTop()}
-function askOne(f){ASKONE={who:"buddy",f:f||"excited"}}
-function askRange(s){
-  var n=new Date(),d0=new Date(n.getFullYear(),n.getMonth(),n.getDate()).getTime(),day=864e5,tail=3*3600000,dow=n.getDay(),now=n.getTime();
-  var names=["sunday","monday","tuesday","wednesday","thursday","friday","saturday"],i;
-  if(/weekend/.test(s)){var st=dow===0?d0-day:d0+(6-dow)*day;return {a:Math.max(st,now-tail),b:st+2*day+tail,lab:"this weekend"}}
-  for(i=0;i<7;i++){if(s.indexOf(names[i])>-1){var a=d0+((i-dow+7)%7)*day;return {a:Math.max(a,now-tail),b:a+day+tail,lab:names[i].charAt(0).toUpperCase()+names[i].slice(1)}}}
-  if(/tomorrow/.test(s))return {a:d0+day,b:d0+2*day+tail,lab:"tomorrow"};
-  return {a:now-tail,b:d0+day+tail,lab:(/tonight/.test(s)||n.getHours()>=17)?"tonight":"today"};
-}
-function askLine(g){return tStr(g.s)+" "+g.an+" at "+g.hn+(g.net?" ("+g.net+")":"")}
-function askIcs(ids){
-  var f=function(ms){return new Date(ms).toISOString().replace(/[-:]|\.\d{3}/g,"")};
-  var L=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//The Sports Pit//EN"];
-  ids.forEach(function(id){var g=GID[id];if(!g)return;L.push("BEGIN:VEVENT","UID:"+String(g.id).replace(/[^A-Za-z0-9_.-]/g,"")+"@sportspit","DTSTAMP:"+f(Date.now()),"DTSTART:"+f(g.s),"DTEND:"+f(g.e),"SUMMARY:"+(g.lg+": "+g.an+" at "+g.hn).replace(/[,;]/g," "),"DESCRIPTION:Watch on: "+(g.net||"TBD").replace(/[,;]/g," "),"END:VEVENT")});
-  L.push("END:VCALENDAR");
-  var a=document.createElement("a");a.href=URL.createObjectURL(new Blob([L.join("\r\n")],{type:"text/calendar"}));a.download="sports-pit-plan.ics";document.body.appendChild(a);a.click();
-  setTimeout(function(){URL.revokeObjectURL(a.href);a.remove()},500);toast("Plan saved. Open the file to add every game to your calendar.");
-}
-function askOn(s){
-  var r=askRange(s),l=visible({a:r.a,b:r.b}).filter(function(g){return !isDone(g)});
-  askOne("excited");
-  if(!l.length)return "Nothing on "+r.lab+" for your leagues. Open Leagues in Settings to turn more on.";
-  var mine=mySvc.length?l.filter(function(g){return ways(g).length}):l;
-  function srt(a,b){return rk(a)-rk(b)||a.s-b.s}
-  if(!mySvc.length){l.sort(srt);ASKGM=l.slice(0,8).map(function(g){return g.id});return "Here are the best of "+r.lab+" ("+l.length+" games). Pick your TV services in Schedule and I will show what you can actually watch."}
-  if(!mine.length){l.sort(srt);ASKGM=l.slice(0,4).map(function(g){return g.id});return "None of the "+l.length+" games "+r.lab+" are on your services. Here are the best ones anyway."}
-  mine.sort(srt);ASKGM=mine.slice(0,8).map(function(g){return g.id});
-  ASKFU=[{t:"Plan "+r.lab,q:"Plan "+r.lab}];
-  return "On your services "+r.lab+": "+mine.length+" of "+l.length+" games. Best first:\n"+mine.slice(0,3).map(function(g){return askLine(g).replace(/ \(.*\)$/,"")+" on "+ways(g).join(", ")}).join("\n");
-}
-function askChan(s){
-  var g=null,t=askFindTeam(s);
-  if(t)g=G.filter(function(x){return x.lg===t.lg&&(x.aa===t.ab||x.ha===t.ab)&&!isDone(x)}).sort(function(a,b){return a.s-b.s})[0];
-  if(!g)g=askFocus();
-  askOne("excited");
-  if(!g)return "I don't see an upcoming game to look up. Ask about a team or tap a game.";
-  ASKGM=[g.id];var w=ways(g);
-  return g.an+" at "+g.hn+", "+dStr(g.s)+" "+tStr(g.s)+": "+(g.net?"on "+g.net+".":"channel not listed yet.")+(mySvc.length?(w.length?" You can stream it on "+w.join(", ")+".":(g.net?" None of your services carry it.":"")):"");
-}
-function askPlan(s){
-  var r=askRange(s),all=visible({a:r.a,b:r.b}).filter(function(g){return !isDone(g)});
-  askOne("excited");
-  if(!all.length)return "Nothing on the board for "+r.lab+". Try another day or turn on more leagues.";
-  function sc(g){return isPinned(g)?0:(isFav(g)?1:(isCO(g)?2:rk(g)+3))}
-  var pick=all.slice().sort(function(a,b){return sc(a)-sc(b)||a.s-b.s}).slice(0,10).sort(function(a,b){return a.s-b.s});
-  var ov=[];
-  pick.forEach(function(g,i){for(var j=0;j<i;j++){var h=pick[j];if(h.e>g.s&&ov.length<3){ov.push(tStr(g.s)+": "+h.an+" at "+h.hn+" and "+g.an+" at "+g.hn);break}}});
-  ASKGM=pick.map(function(g){return g.id});
-  ASKFU=[{t:"Add all to my calendar (.ics)",ics:ASKGM.slice()}];
-  return "Plan for "+r.lab+": "+pick.length+" game"+(pick.length>1?"s":"")+(all.length>pick.length?" (top "+pick.length+" of "+all.length+")":"")+", in time order. Your pins, favorite teams and the biggest games come first."+(ov.length?"\nHeads up, these overlap:\n"+ov.join("\n"):"\nNo overlaps.");
-}
-function askCatch(){
-  askOne("excited");
-  if(!favs.length)return "You have not starred any favorite teams yet. Star a few and I will catch you up on them.";
-  var L=[],ids=[];
-  favs.slice(0,6).forEach(function(k){
-    var p=k.split(":"),lg=p[0],ab=p.slice(1).join(":");
-    var tg=G.filter(function(g){return g.lg===lg&&(g.aa===ab||g.ha===ab)});
-    var last=tg.filter(function(g){return isDone(g)&&g.sc}).sort(function(a,b){return b.s-a.s})[0];
-    var nx=tg.filter(function(g){return !isDone(g)}).sort(function(a,b){return a.s-b.s})[0];
-    var ref=last||nx;if(!ref)return;
-    var nm=ref.aa===ab?ref.an:ref.hn,t=nm+": ";
-    if(last){var aw=last.aa===ab,me=aw?last.sc.a:last.sc.h,th=aw?last.sc.h:last.sc.a;t+=(me>th?"won ":(me<th?"lost ":"tied "))+me+"-"+th+(aw?" at ":" vs ")+(aw?last.hn:last.an)+"."}else t+="no recent result."
-    if(nx){t+=" Next: "+(nx.aa===ab?"at "+nx.hn:"vs "+nx.an)+", "+dStr(nx.s)+" "+tStr(nx.s)+".";ids.push(nx.id)}
-    L.push(t);
-  });
-  return Promise.all([nwLoad("inj"),nwLoad("trd")]).then(function(){
-    var inj=(NWD.inj||[]).filter(nwTeamMine).sort(function(a,b){return b.t-a.t}).slice(0,4),trd=(NWD.trd||[]).filter(nwTeamMine).sort(function(a,b){return b.t-a.t}).slice(0,2);
-    var out=L.join("\n");
-    if(inj.length)out+="\nInjuries:\n"+inj.map(askInjFmt).join("\n");
-    if(trd.length)out+="\nMoves:\n"+trd.map(function(x){return (x.ab||x.tn)+": "+String(x.x).slice(0,110)}).join("\n");
-    ASKGM=ids.slice(0,6);ASKFU=[{t:"Plan my day",q:"Plan my day"}];
-    return out||"Nothing new on your teams yet.";
-  });
-}
-function askInjFmt(r){return String(r.n+" ("+(r.pos?r.pos+", ":"")+(r.ab||r.tn)+"): "+(r.st||"listed")+(r.what?" - "+r.what:"")+(r.ret?". Back around "+r.ret:"")).slice(0,170)}
-function askPlayer(s,inj){
-  return nwLoad("inj").then(function(){
-    var R=NWD.inj||[];
-    if(!R.length)return inj?"I can't reach the injury report right now. Try me again in a minute.":null;
-    var toks=s.split(" "),hit=R.filter(function(r){var n=nrm(r.n);if(!n)return false;if(s.indexOf(n)>-1)return true;var ln=n.split(" ").pop();return ln.length>=5&&toks.indexOf(ln)>-1});
-    if(hit.length){askOne("excited");return hit.slice(0,3).map(function(r){return askInjFmt(r)+(r.c?"\n"+String(r.c).slice(0,140):"")}).join("\n")}
-    if(!inj)return null;
-    askOne("sad");
-    var mine=R.filter(nwTeamMine).sort(function(a,b){return b.t-a.t}).slice(0,6);
-    return mine.length?"Injury report for your teams:\n"+mine.map(askInjFmt).join("\n"):"No injuries on the report for your teams right now. Good news!";
-  },function(){return null});
-}
-function askRecord(){
-  askOne("smug");
-  var s=jaxScore();if(!s.n)return jaxScoreText();
-  function pc(x){return Math.round(100*x/s.n)+"%"}
-  var w=[["Buddy",s.b],["Jax",s.j],["Pidge",s.p]].sort(function(a,b){return b[1]-a[1]});
-  return "Pick record over "+s.n+" finished game"+(s.n>1?"s":"")+":\nBuddy "+s.b+" ("+pc(s.b)+")\nJax "+s.j+" ("+pc(s.j)+")\nPidge "+s.p+" ("+pc(s.p)+")\n"+(w[0][1]===w[1][1]?"It is a tie at the top.":w[0][0]+" leads.")+(s.pn?"\nPidge's parlays: "+s.ph+" of "+s.pn+" hit.":"");
-}
-function askNew(s){
-  if(/\bplan\b|itinerary|lineup|my (day|sunday|saturday|weekend)\b/.test(s))return askPlan(s);
-  if(/catch me up|catch up|update me|my teams/.test(s))return askCatch();
-  if(/channel|network|where (can i|do i|to) watch/.test(s))return askChan(s);
-  if(/what s on|whats on|what can i watch|can i watch|what to watch/.test(s))return askOn(s);
-  if(/scoreboard|track record|who s right|who is right|(pick|picks).*(record|score)|record.*picks?/.test(s))return askRecord();
-  if(/injur|hurt|who s out|who is out/.test(s))return askPlayer(s,true);
-  return undefined;
-}
-function askAfter(m){
-  var ids=ASKGM,fu=ASKFU;ASKGM=null;ASKFU=null;
-  m.g=(ids||[]).filter(function(i){return GID[i]}).slice(0,10);
-  if(m.g.length===1)ASKLG=GID[m.g[0]];
-  if(!fu&&m.g.length===1&&!isDone(GID[m.g[0]]))fu=[{cal:m.g[0]},{t:"What channel?",q:"What channel is it on?"},{t:"Jax's pick",q:"What does Jax think?"},{t:"Pidge's pick",q:"What does Pidge think?"}];
-  m.fu=fu||null;
-}
-function askExtra(m){
-  if(m.a===null)return "";
-  var h="";
-  if(m.g&&m.g.length)h+='<div class="agl">'+m.g.map(function(id){var g=GID[id];return g?agRow(g,true):""}).join("")+'</div>';
-  if(m.fu&&m.fu.length)h+='<div class="afu">'+m.fu.map(function(f){
-    if(f.cal&&GID[f.cal])return '<a class="mini" target="_blank" rel="noopener" data-cal="'+f.cal+'" href="'+esc(gcalLink(GID[f.cal],[]))+'">Add to calendar</a>';
-    if(f.ics)return '<button type="button" class="mini primary" data-askics="'+esc(f.ics.join(","))+'">'+esc(f.t)+'</button>';
-    if(f.q)return '<button type="button" class="chip askch" data-ask="'+esc(f.q)+'">'+esc(f.t)+'</button>';
-    return "";
-  }).join("")+'</div>';
-  return h;
-}
-function askNote(q){
-  var h=pref("askhist",[]).filter(function(x){return x!==q});h.unshift(q);setPref("askhist",h.slice(0,12));
-  if(ASKCH.indexOf(q)>-1){var u=pref("askuse",{});u[q]=(u[q]||0)+1;setPref("askuse",u)}
-}
-function askChipsHTML(){
-  var u=pref("askuse",{}),all=ASKCH.map(function(c,i){return {c:c,i:i}});
-  all.sort(function(a,b){return (u[b.c]||0)-(u[a.c]||0)||a.i-b.i});
-  var rec=pref("askhist",[]).filter(function(x){return ASKCH.indexOf(x)<0}).slice(0,3);
-  return rec.map(function(c){return '<button type="button" class="chip askch rec" data-ask="'+esc(c)+'">&#8635; '+esc(c)+'</button>'}).join("")
-    +(ASKMORE?all:all.slice(0,6)).map(function(o){return '<button type="button" class="chip askch" data-ask="'+esc(o.c)+'">'+esc(o.c)+'</button>'}).join("")
-    +'<button type="button" class="chip" data-askmore="1" aria-expanded="'+ASKMORE+'">'+(ASKMORE?"Fewer":"More")+'</button>';
-}
-function askMic(btn){
-  var SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR)return;
-  if(ASKSR){try{ASKSR.stop()}catch(e){}return}
-  var r=new SR();ASKSR=r;r.lang="en-US";r.interimResults=false;r.maxAlternatives=1;btn.classList.add("on");
-  r.onresult=function(ev){var t=ev.results[0]&&ev.results[0][0]&&ev.results[0][0].transcript;if(t)askRun(t)};
-  r.onend=r.onerror=function(){ASKSR=null;btn.classList.remove("on")};
-  try{r.start()}catch(e){ASKSR=null;btn.classList.remove("on")}
-}
-function askAnswer(q){
-  return Promise.all(Object.keys(STCFG).map(function(l){return stLoad(l,false)})).catch(function(){}).then(function(){
-    var s=nrm(q),L=[];
-    function has(){for(var i=0;i<arguments.length;i++)if(s.indexOf(arguments[i])>-1)return true;return false}
-    if(!s)return "Ask me something! Try “Who wins tonight?” or tap one of the buttons.";
-    if(/^(hi|hey|hello|yo|sup|howdy)\b/.test(s))return "Woof! Buddy here, live from the news desk. Ask me about a team, tonight’s games, who’s hot, or a joke.";
-    if(has("thank"))return "Anytime! *tail wags*";
-    if(/\b(bye|goodbye|see you|good night|goodnight)\b/.test(s))return "That’s the show. Keep your tail up!";
-    var nw0=askNew(s);if(nw0!==undefined)return nw0;
-    if(has("pidge","pigeon","parlay")&&!/debate|argue|fight|\bvs\b|versus/.test(s)){
-      if(has("parlay","bet","slip")){var pp=pidgeParlay();ASKONE={who:"pidge",f:"grin"};return pp||"Parlay needs at least two upcoming games with standings. Check back when more games are on."}
-      if(has("think","pick","take","predict","who wins","who will","opinion","say")){
-        var pg0=askFocus();if(!pg0)return "Pidge has no upcoming game to chew on right now.";
-        var pt0=pidgeTake(pg0);ASKGM=[pg0.id];ASKONE={who:"pidge",f:pt0.f};return "On "+pg0.an+" at "+pg0.hn+": "+pt0.t;
-      }
-      ASKONE={who:"pidge",f:"cocky"};
-      return "Name’s Parlay. Friends call me Pidge. I’m a city pigeon who has stepped in front of a hundred buses and lived. I live for the next parlay, I will interrupt you with a stat about turf, and I bet bird seed only. Ask me for my parlay or what I think of tonight’s game.";
-    }
-    if(has("jax")&&!/debate|argue|fight|\bvs\b|versus/.test(s)){
-      var jg0=askFocus();
-      if(has("think","pick","take","predict","who wins","who will","opinion","say")){
-        if(!jg0)return "Jax is not weighing in yet. I don’t see an upcoming game for your leagues.";
-        var jt0=jaxTake(jg0);ASKGM=[jg0.id];ASKONE={who:"jax",f:jt0.f};return "On "+jg0.an+" at "+jg0.hn+": "+jt0.t;
-      }
-      ASKONE={who:"jax",f:"smug"};
-      return "I am Jax. I live across the street from Buddy and I read the standings the way other cats read the weather. I love Colorado, but I try to keep my feelings out of the math. I disagree with Buddy often, and I am right slightly more often. Ask me what I think of tonight’s game, or ask for Buddy vs Jax.";
-    }
-    if(/debate|\bargue\b|\bfight\b|buddy (vs|versus)|(vs|versus) jax|jax (vs|versus)/.test(s)){
-      var dg=askTop(),ds=dg?jaxDebate(dg):null;
-      if(!ds)ds=pickN(JAXDEB,String(Date.now()));
-      ASKRIT=ds;return ds.map(function(x){return ({jax:"Jax: ",pidge:"Pidge: "}[x[3]]||"Buddy: ")+x[1]}).join("\n");
-    }
-    var rl=rallyFind(s);if(rl){ASKRIT=rl;return rl.map(function(x){return x[1]}).join("\n")}
-    if(has("who are you","your name","what are you","backstory","about you","where are you from","where do you live","longmont","where were you born","your story"))return "I’m Buddy “The Sports Doodle,” a goldendoodle from Longmont, Colorado. I’m a Colorado dog no matter whose game it is. I read the standings, sniff out big games and give opinions that are 100% for fun and 0% betting advice. Ask for “a story” and I’ll tell you more.";
-    if(has("jersey","number 15","your number","why 15"))return "My jersey is number 15, a hand-me-down from when I was a puppy. Why that number? You had to be there.";
-    if(has("lucky","ritual","superstit","squirrel"))return "Same couch spot, one lucky treat before kickoff and three tail wags. And if a squirrel shows up, all bets are off. I once missed an entire second quarter.";
-    if(has("rival","enemy")||/\bcat\b/.test(s))return "That would be Jax, the cat across the street. Calm, brainy, thick glasses, always with a spreadsheet. He is right sometimes. I don’t like to talk about it. Ask “What does Jax think?” to hear him.";
-    if(has("catchphrase","tagline","sign off","signoff","slogan"))return "I open with “Woof! Buddy ‘The Sports Doodle’ here, live from Longmont.” I close with “That’s the show. Keep your tail up!” And a big upset gets a loud “Tail-spin!”";
-    if(/\b(story|stories)\b/.test(s)||has("fun fact","about yourself","tell me something"))return pickN(BUDLORE.lore,String(Date.now()));
-    if(has("outfit","wearing","suit","dressed"))return "I own a basketball jersey, a news desk suit, winter gear, a referee shirt and a game-day party hat. Right now I’m in: "+OUTS.filter(function(x){return x[0]===budOutfit()})[0][1].toLowerCase().replace("auto (by occasion)","my jersey")+". You can pick one in Settings.";
-    if(has("joke","funny","laugh","pun"))return pickN(JOKES,String(Date.now()));
-    var t=askFindTeam(q);if(t)return askTeam(t,/\b(today|tonight)\b/.test(s));
-    if(has("hot take","hottest take","opinion")||/\btake\b/.test(s)){ASKGEN="take";
-      var h=askStreaks("W")[0],c=askStreaks("L")[0],tk=pickN(TAKES,String(Date.now()));
-      return tk+(h?"\nData point: "+h.n+" ("+h.rec+") have won "+h.k+" straight. Hot streak or lucky dog? I say real.":"")+(c?"\nAnd "+c.n+" have lost "+c.k+" straight. Somebody get them a treat.":"");
-    }
-    if(has("hot","streak","fire","rolling")){ASKGEN="hot";var a=askStreaks("W");return a.length?"Teams on a roll right now:\n"+a.map(function(x){return x.n+" ("+x.lg+") won "+x.k+" straight, "+x.rec}).join("\n"):"I don’t see any big win streaks in the standings right now."}
-    if(has("cold","worst","struggl","losing","slump")){ASKGEN="cold";var b=askStreaks("L");return b.length?"Teams in a slump right now:\n"+b.map(function(x){return x.n+" ("+x.lg+") lost "+x.k+" straight, "+x.rec}).join("\n"):"No big losing streaks in the standings right now. Everyone is hanging in there."}
-    if(has("best game","watch","tonight","today","must","recommend","what s on","whats on","who wins","who will win","pick","predict","winner")){
-      var g=askTop();if(!g)return "I don’t see an upcoming game for your leagues right now. Check Leagues to turn some on.";
-      var why=whyList(g).filter(function(x){return x!=="In progress now"}).slice(0,2).join(" • ");
-      var fx=(isLive(g)?"Right now: ":"Can’t-miss: ")+g.an+" at "+g.hn+", "+dStr(g.s)+" "+tStr(g.s)+(g.net?" on "+g.net:"")+"."+(why?"\nWhy: "+why+".":"");ASKCTX={g:g,facts:fx};ASKGM=[g.id];return fx+"\n"+budTake(g).t;
-    }
-    var lgs=["NFL","NBA","NHL","MLS","CFB"].filter(function(l){return s.indexOf(l.toLowerCase())>-1});
-    if(lgs.length)return ASKGEN="lg",lgs.map(function(l){return STCFG[l]?askLeague(l):"I don’t have standings for "+l+" yet."}).join("\n");
-    return askPlayer(s,false).then(function(r){return r||"I sniffed around but couldn’t match that to a team, league or topic. Try a team name like Broncos, a league like NFL, or one of the buttons. Or ask for a joke!"});
-  });
-}
-function askTopHTML(){
-  return '<div class="atop" id="askTop"><div class="abw"><img class="dsbud" alt="Buddy The Sports Doodle" src="'+budImg("excited")+'"></div><div class="adlg" id="adlg" role="status" aria-live="polite"><div class="adn"><span>BUDDY</span><button type="button" class="asnd" data-asnd="1" aria-label="Turn talking sounds on or off">'+(pref("budsnd",true)?"\ud83d\udd0a":"\ud83d\udd07")+'</button></div><div class="adt" id="adt"></div><span class="adc" aria-hidden="true">\u25bc</span></div></div>';
-}
-var ASKTM=null,ASKTYP=false,AUDX=null;
-function askBlip(c){
-  if(!pref("budsnd",true)||SCR!=="ask")return;var jx=ASKWHO==="jax",pj=ASKWHO==="pidge";
-  try{
-    AUDX=AUDX||new (window.AudioContext||window.webkitAudioContext)();if(AUDX.state==="suspended")AUDX.resume();
-    var o=AUDX.createOscillator(),g=AUDX.createGain(),t=AUDX.currentTime;
-    o.type=pj?"sawtooth":(jx?"triangle":"square");o.frequency.value=(pj?390:(jx?520:230))+(String(c||"a").charCodeAt(0)%11)*(pj?22:(jx?34:26));
-    g.gain.setValueAtTime(0.045,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.07);
-    o.connect(g);g.connect(AUDX.destination);o.start(t);o.stop(t+0.08);
-  }catch(e){}
-}
-function askSay(text,face,mode,cb,who){
-  clearTimeout(ASKTM);ASKTYP=false;ASKCB=cb||null;ASKTXT=String(text||"");
-  var t=$("adt"),top=$("askTop"),dl=$("adlg");if(!t||!top)return;
-  text=String(text||"");deskWho(who||"buddy");deskFace(face||"excited");
-  top.classList.remove("talk","rit");
-  function fin(){var c=ASKCB;ASKCB=null;if(c)setTimeout(c,700)}
-  if(mode==="q"){dl.classList.remove("done");t.textContent=text;return}
-  if(mode==="i"||(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches)){dl.classList.add("done");t.textContent=text;fin();return}
-  dl.classList.remove("done");top.classList.add("talk");t.textContent="";ASKTYP=true;
-  var i=0,sp=text.length>220?14:28;
-  function step(){
-    i++;t.textContent=text.slice(0,i);var c=text.charAt(i-1);
-    if(/[a-z0-9]/i.test(c)&&i%2)askBlip(c);
-    if(i>=text.length){ASKTYP=false;top.classList.remove("talk");dl.classList.add("done");fin();return}
-    ASKTM=setTimeout(step,/[.!?]/.test(c)?230:/[,;:]/.test(c)?120:sp);
-  }
-  step();
-}
-function askSkip(){
-  if(!ASKTYP)return;
-  clearTimeout(ASKTM);ASKTYP=false;var t=$("adt"),top=$("askTop"),dl=$("adlg");
-  if(t)t.textContent=ASKTXT;if(top)top.classList.remove("talk");if(dl)dl.classList.add("done");var c=ASKCB;ASKCB=null;if(c)setTimeout(c,500);
-}
-var ASKTXT="";
-function renderAsk(){
-  var el=$("askLog");if(!el)return;var sc=$("jaxsc");if(sc)sc.textContent="\ud83d\udc36 vs \ud83d\udc31  "+jaxScoreText();
-  el.innerHTML=ASKL.slice().reverse().map(function(m){return '<div class="aq">'+esc(m.q)+'</div><div class="aa">'+budPic(BUDO.anchor.happy,m.a===null?"thinking":m.f,m.who)+'<div>'+(m.a===null?'<span class="note">Buddy is thinking…</span>':esc(m.a).replace(/\n/g,"<br>"))+askExtra(m)+'</div></div>'}).join("");var ch=$("askCh");if(ch)ch.innerHTML=askChipsHTML();
-}
-function drawAsk(){
-  var el=$("askScr");if(!el)return;var first=!el.getAttribute("data-b");
-  if(!el.getAttribute("data-b")){
-    el.setAttribute("data-b","1");
-    el.innerHTML=askTopHTML()+askWhoHTML()+'<form id="askForm" class="askf" autocomplete="off"><input id="askIn" type="text" maxlength="120" placeholder="Ask the crew about a team, a game or just for a laugh" aria-label="Ask the crew">'+((window.SpeechRecognition||window.webkitSpeechRecognition)?'<button class="btn askmic" type="button" id="askMic" aria-label="Ask by voice">&#127908;</button>':'')+'<button class="btn" type="submit">Ask</button></form><div class="views" id="askCh">'+askChipsHTML()+'</div><details class="abt" id="abt"><summary>About Buddy</summary>'+BUDLORE.bio.map(function(p){return '<p>'+esc(p)+'</p>'}).join("")+'</details><div class="jsc" id="jaxsc"></div><div id="askLog"></div><div class="meta">Buddy’s picks come from team records and streaks. They are opinions for fun, not betting advice, and they use no odds. Pidge’s parlays are pretend bird seed, never real money.</div>';
-    el.addEventListener("submit",function(e){e.preventDefault();var i=$("askIn");askRun(i.value);i.value=""});
-    el.addEventListener("click",function(e){var tb=e.target.closest("[data-askto]");if(tb){askTo(tb.getAttribute("data-askto"));return}var sb=e.target.closest("[data-asnd]");if(sb){setPref("budsnd",!pref("budsnd",true));sb.textContent=pref("budsnd",true)?"\ud83d\udd0a":"\ud83d\udd07";askBlip("a");return}if(e.target.closest("#adlg")){askSkip();return}var mb=e.target.closest("#askMic");if(mb){askMic(mb);return}var ib=e.target.closest("[data-askics]");if(ib){askIcs(ib.getAttribute("data-askics").split(","));return}var mo=e.target.closest("[data-askmore]");if(mo){ASKMORE=!ASKMORE;$("askCh").innerHTML=askChipsHTML();return}var b=e.target.closest("[data-ask]");if(b)askRun(b.getAttribute("data-ask"))});
-    if(!ASKL.length)ASKL.push({q:"Hi Buddy!",a:"Woof! Buddy “The Sports Doodle” here, live from Longmont. "+BUDLORE.season()+" Ask me about a team, tonight’s games, who’s hot, or ask who I am."});
-  }
-  renderAsk();
-  Promise.all(Object.keys(STCFG).map(function(l){return stLoad(l,false)})).then(function(){askScan();renderAsk()}).catch(function(){});
-  if(!ASKTYP){var L=ASKL[ASKL.length-1];if(L&&L.a!==null)askSay(L.a,L.f||"excited",first?"":"i",null,L.who)}
-}
-function deskWho(w){
-  var top=$("askTop"),dl=$("adlg");if(!top||!dl)return;var wr=top.querySelector(".abw");if(!wr)return;
-  var jx=w==="jax",px=w==="pidge";ASKWHO=jx?"jax":(px?"pidge":"buddy");
-  if(wr.getAttribute("data-w")===ASKWHO)return;
-  wr.setAttribute("data-w",ASKWHO);dl.classList.toggle("jx",jx);dl.classList.toggle("px",px);
-  var nm=dl.querySelector(".adn span");if(nm)nm.textContent=jx?"JAX":(px?"PIDGE":"BUDDY");
-  wr.innerHTML=(jx||px)?'<img class="dsbud" alt="'+(jx?"Jax the Cat":"Parlay the Pigeon")+'" src="'+whoImg(ASKWHO)+'">':'<img class="dsbud" alt="Buddy The Sports Doodle" src="'+budImg("excited")+'">';
-}
-function deskFace(f){
-  var im=document.querySelector("#askScr .dsbud");if(!im)return;
-  var w=im.parentNode,o;
-  if(ASKWHO==="jax"||ASKWHO==="pidge"){var cls=ASKWHO==="pidge"?"pface":"jface",MP=ASKWHO==="pidge"?PIDF:JAXF;o=w.querySelector("."+cls);if(MP[f]){if(!o){o=document.createElement("img");o.className=cls;o.alt="";w.appendChild(o)}o.src=MP[f];o.style.display=""}else if(o)o.style.display="none";return}
-  o=w.querySelector(".bface");
-  im.src=budImg(f==="thinking"?"thinking":(f==="excited"?"excited":"happy"));
-  if(BUDF[f]){if(!o){o=document.createElement("img");o.className="bface";o.alt="";w.appendChild(o)}o.src=BUDF[f];o.style.display=""}else if(o)o.style.display="none";
-}
-function askFace(q,a){
-  var s=String(q||"").toLowerCase(),h=new Date().getHours();
-  if(/joke|funny|laugh|pun/.test(s))return "laugh";
-  if(/thank|love|good (dog|boy)|best (dog|buddy)|you rock/.test(s))return "love";
-  if(/^i sniffed around/i.test(a||""))return "shocked";
-  if(/\b(story|stories|lucky|ritual|superstit|squirrel|fun fact)\b/.test(s))return "wink";
-  if(/jax|whisker|\bcat\b|rival|pidge|pigeon|parlay/.test(s))return "fired";
-  if(/\b(bye|goodbye|see you|good night|goodnight)\b/.test(s))return "sleepy";
-  if(/who are you|backstory|longmont|where are you from|about you|jersey/.test(s))return "excited";
-  if(h<5&&/hi|hello|hey|tonight|game/.test(s))return "sleepy";
-  if(/cold|cursed|worst|losing|slump/.test(s))return "sad";
-  if(/hot|streak|fire|best team|top team/.test(s))return "fired";
-  if(/who wins|who will|pick|predict|tonight|beat|vs|take on|hot take/.test(s))return "wink";
-  return "excited";
-}
-function askRun(q){
-  q=String(q||"").trim();if(!q||ASKBUSY)return;
-  ASKBUSY=true;ASKONE=null;ASKCTX=null;ASKGEN=null;ASKGM=null;ASKFU=null;askNote(q);var m={q:q,a:null};ASKL.push(m);if(ASKL.length>8)ASKL.shift();renderAsk();
-  askSay(pickN(BUDLORE.think,String(Date.now())),"thinking","q");
-  askAnswer(q).then(function(a){var o1=ASKONE;ASKONE=null;var cx=ASKCTX,gn=ASKGEN;ASKCTX=null;ASKGEN=null;if(!ASKRIT&&!o1){var cs=null;try{cs=askCast(q,a,cx,gn)}catch(e){}if(cs){ASKRIT=cs.steps;a=cs.text}}if(ASKRIT){m.a=a;m.f=ASKRIT[ASKRIT.length-1][0];m.who=ASKRIT[ASKRIT.length-1][3]||"buddy"}else if(o1){m.a=a;m.f=o1.f;m.who=o1.who}else{m.a=askLoreTail(a);m.f=askFace(q,a);m.who="buddy"}},function(){m.a="Oops, I tripped over the cable. Try again.";m.f="sad"}).then(function(){
-    ASKBUSY=false;askAfter(m);renderAsk();var rt=ASKRIT;ASKRIT=null;if(rt)askRoutine(rt);else askSay(m.a,m.f||"excited","",null,m.who);
-  });
-}
-var budSeen=load("sp_budseen",{}),budTimer=null,budEl=null,magEl=null,budInsOn=false;
-function budOn(){return pref("buddy",false)}
-function magOn(){return pref("mag",true)}
-function budHide(){if(budEl){budEl.remove();budEl=null}clearInterval(budTimer)}
-function budSay(text,mood,force,who){
-  if(!force&&!budOn())return;
-  budHide();
-  var d=document.createElement("div");d.className="bud"+(mood==="excited"||mood==="fired"||mood==="laugh"||mood==="love"?" hype":"");d.setAttribute("role","status");
-  d.innerHTML='<div class="bw"><svg class="btail" viewBox="0 0 40 44" aria-hidden="true"><path d="M36 43C32 34 24 30 18 20" fill="none" stroke="#1a182c" stroke-width="7" stroke-linecap="round"/><path d="M36 43C32 34 24 30 18 20" fill="none" stroke="#e6b880" stroke-width="4" stroke-linecap="round"/><g fill="#e6b880" stroke="#1a182c" stroke-width="1.6"><circle cx="19.2" cy="12.0" r="4.4"/><circle cx="17.1" cy="17.1" r="4.4"/><circle cx="12.0" cy="19.2" r="4.4"/><circle cx="6.9" cy="17.1" r="4.4"/><circle cx="4.8" cy="12.0" r="4.4"/><circle cx="6.9" cy="6.9" r="4.4"/><circle cx="12.0" cy="4.8" r="4.4"/><circle cx="17.1" cy="6.9" r="4.4"/></g><circle cx="12" cy="12" r="8" fill="#e6b880"/><path d="M8 9q3-3 6 0M7 14q4 3 8 0" fill="none" stroke="#d4a268" stroke-width="1.4" stroke-linecap="round"/></svg><img alt="Buddy The Sports Doodle" src="'+budImg(mood)+'">'+budFaceTag(mood)+'</div><div class="bal"><div class="bn">Buddy \u201cThe Sports Doodle\u201d</div><div class="bt"></div><div class="bk"><button type="button" class="mini primary" data-bud="ok">Got it!</button><a data-bud="off">Turn Buddy off</a></div></div>';
-  if(who==="jax"||who==="pidge"){d.className="bud";d.innerHTML='<div class="bw"><img alt="'+(who==="jax"?"Jax the Cat":"Parlay the Pigeon")+'" src="'+whoImg(who)+'">'+whoFaceTag(who,mood)+'</div><div class="bal"><div class="bn">'+(who==="jax"?"Jax the Cat":"Parlay the Pigeon")+'</div><div class="bt"></div><div class="bk"><button type="button" class="mini primary" data-bud="ok">Got it!</button></div></div>'}
-  document.body.appendChild(d);budEl=d;
-  var bt=d.querySelector(".bt"),i=0;
-  budTimer=setInterval(function(){i+=2;bt.textContent=text.slice(0,i);if(i>=text.length){clearInterval(budTimer);bt.textContent=text}},22);
-  d.addEventListener("click",function(e){
-    var b=e.target.closest("[data-bud]");
-    if(b){var k=b.getAttribute("data-bud");if(k==="off"){setPref("buddy",false);budHide();toast("Buddy is off. Tap the \uD83D\uDC36 button to bring him back.");return}budHide();return}
-    if(e.target.tagName==="IMG"||e.target.closest(".bt")){clearInterval(budTimer);bt.textContent=text}
-  });
-}
-function budTip(k){
-  if(!budOn()||!BUDTIPS[k]||budSeen[k]||(typeof TKTV!=="undefined"&&TKTV))return;
-  budSeen[k]=1;save("sp_budseen",budSeen);
-  setTimeout(function(){if(!budEl)budSay(BUDTIPS[k],k==="big"?"excited":"happy")},900);
-}
-function budBtn(){
-  var b=$("budBtn");
-  if(!b){b=document.createElement("button");b.type="button";b.id="budBtn";b.className="mag bdb";b.setAttribute("aria-label","Buddy the Sports Doodle: tap for help");b.title="Buddy";b.innerHTML="&#128054;";document.body.appendChild(b);
-    b.addEventListener("click",function(){
-      if(!budOn()){setPref("buddy",true);budSeen={};save("sp_budseen",budSeen);budSay("Woof! I\u2019m Buddy, the Sports Doodle. I\u2019ll pop up with tips as you visit each screen. Tap me any time for help with the screen you are on. You can turn me off in my bubble or in Settings.","excited",true)}
-      else{var k=BUDTIPS[SCR]?SCR:"tv";budSay(BUDTIPS[k],"happy",true)}
-    })}
-}
-function budMag(){
-  if(!magEl){
-    magEl=document.createElement("button");magEl.type="button";magEl.className="mag";magEl.setAttribute("aria-label","Magnifying glass: tap, then tap anything to learn what it is");
-    magEl.innerHTML='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><circle cx="10" cy="10" r="6.5"/><path d="M15 15l6 6"/></svg>';
-    document.body.appendChild(magEl);
-    magEl.addEventListener("click",function(){budInspect(!budInsOn)});
-  }
-  magEl.style.display=magOn()?"":"none";
-  if(!magOn()&&budInsOn)budInspect(false);
-}
-function budInspect(on){
-  budInsOn=on;document.body.classList.toggle("inspect",on);
-  if(on)budSay("Tap anything on the page and I\u2019ll tell you what it is. Tap the magnifying glass again to cancel.","thinking",true);
-  else if(budEl&&!budOn())budHide();
-}
-document.addEventListener("click",function(e){
-  if(!budInsOn)return;
-  var t=e.target;if(t.closest&&t.closest(".mag,.bud"))return;
-  e.preventDefault();e.stopPropagation();
-  var msg="";
-  for(var i=0;i<BUDINS.length&&!msg;i++){if(BUDINS[i][1]&&t.closest&&t.closest(BUDINS[i][0]))msg=BUDINS[i][1]}
-  if(!msg)msg="I\u2019m not sure about that one. Try the screens along the top, the gear for Settings, or tap another spot.";
-  budInspect(false);budSay(msg,"excited",true);
-},true);
-function budHtml(){
-  return '<div class="ulh">Buddy the helper</div><div class="actions"><button class="btn" type="button" data-budset="buddy">Buddy tips: '+(budOn()?"On":"Off")+'</button><button class="btn" type="button" data-budset="mag">Magnifying glass: '+(magOn()?"On":"Off")+'</button><button class="btn" type="button" data-budset="replay">Replay tips</button><button class="btn" type="button" data-budset="outfit">Outfit: '+esc(budOutLab())+'</button><button class="btn" type="button" data-budset="jax">Jax outfit: '+esc(jaxOutLab())+'</button><button class="btn" type="button" data-budset="about">About Buddy</button></div><div class="meta" style="margin-top:8px">Buddy pops up once per screen with a short tip. The magnifying glass lets you tap anything to learn what it is. Both can be turned off any time.</div>';
-}
-$("sheet").addEventListener("click",function(e){
-  var b=e.target.closest("[data-budset]");if(!b)return;
-  var k=b.getAttribute("data-budset");
-  if(k==="about"){closeSheet();setScr("ask");setTimeout(function(){var d=$("abt");if(d){d.open=true;try{d.scrollIntoView({block:"start"})}catch(e){}}},120);return}
-  if(k==="buddy"){setPref("buddy",!budOn());if(!budOn())budHide()}
-  else if(k==="mag"){setPref("mag",!magOn());budMag()}
-  else if(k==="outfit"){budOutNext();toast("Buddy outfit: "+budOutLab())}
-  else if(k==="jax"){jaxOutNext();toast("Jax outfit: "+jaxOutLab())}
-  else{budSeen={};save("sp_budseen",budSeen);setPref("buddy",true);toast("Tips will pop up again as you visit each screen.")}
-  var sy=$("sheet").scrollTop;openSettings();$("sheet").scrollTop=sy;
-});
-budMag();budBtn();
 
 var SD=load("sp_sd",{}),STL=load("sp_stl","NFL"),STV=load("sp_stv","div"),STOPEN={},STBUSY={},STERR={},STTRY={};
 var STCFG={NFL:{u:"football/nfl",cuts:[[7,"Playoff line"]]},NBA:{u:"basketball/nba",cuts:[[6,"Play-in zone below"],[10,"Out of the picture"]]},NHL:{u:"hockey/nhl",cuts:[[8,"Playoff line"]]},MLS:{u:"soccer/usa.1",cuts:[[9,"Playoff line"]],nodiv:true},EPL:{u:"soccer/eng.1",cuts:[[4,"Champions League spots"],[17,"Relegation zone below"]],nodiv:true},LALIGA:{u:"soccer/esp.1",cuts:[[4,"Champions League spots"],[17,"Relegation zone below"]],nodiv:true},LIGAMX:{u:"soccer/mex.1",cuts:[[6,"Straight to the Liguilla"],[10,"Out of the picture"]],nodiv:true},BUNDES:{u:"soccer/ger.1",cuts:[[4,"Champions League spots"],[16,"Relegation zone below"]],nodiv:true},SERIEA:{u:"soccer/ita.1",cuts:[[4,"Champions League spots"],[17,"Relegation zone below"]],nodiv:true},LIGUE1:{u:"soccer/fra.1",cuts:[[3,"Champions League spots"],[16,"Relegation zone below"]],nodiv:true},UCL:{u:"soccer/uefa.champions",cuts:[[8,"Straight to round of 16"],[24,"Playoff round below"]],nodiv:true},UEL:{u:"soccer/uefa.europa",cuts:[[8,"Straight to round of 16"],[24,"Playoff round below"]],nodiv:true},ELC:{u:"soccer/eng.2",cuts:[[2,"Automatic promotion"],[21,"Relegation zone below"]],nodiv:true},NED:{u:"soccer/ned.1",cuts:[[4,"European spots"],[16,"Relegation zone below"]],nodiv:true},POR:{u:"soccer/por.1",cuts:[[4,"European spots"],[16,"Relegation zone below"]],nodiv:true},BEL:{u:"soccer/bel.1",cuts:[[4,"European spots"]],nodiv:true},SCO:{u:"soccer/sco.1",cuts:[[3,"European spots"],[11,"Relegation zone below"]],nodiv:true},TUR:{u:"soccer/tur.1",cuts:[[4,"European spots"],[15,"Relegation zone below"]],nodiv:true},BRA:{u:"soccer/bra.1",cuts:[[4,"Libertadores spots"],[16,"Relegation zone below"]],nodiv:true},NWSL:{u:"soccer/usa.nwsl",cuts:[[8,"Playoff line"]],nodiv:true},UECL:{u:"soccer/uefa.europa.conf",cuts:[[8,"Straight to round of 16"],[24,"Playoff round below"]],nodiv:true}};
@@ -5938,7 +5168,7 @@ $("standScr").addEventListener("click",function(e){var b;
 });
 setInterval(function(){if(SCR==="stand"&&!$("sheet").classList.contains("open"))stLoad(STL,false)},300000);
 var navMenuEl=null;
-function navItems(){return [["tv","📅","Schedule"],["live","🔴","Live"],["scores","🏁","Scores"],["stand","📊","Standings"],["big","🔥","Big Games"],["odds","💲","Odds"],["ask","🎙️","Ask Buddy"],["tk","📺","Ticker"],["news","📰","News"]]}
+function navItems(){return [["tv","📅","Schedule"],["live","🔴","Live"],["scores","🏁","Scores"],["stand","📊","Standings"],["big","🔥","Big Games"],["odds","💲","Odds"],["tk","📺","Ticker"],["news","📰","News"]]}
 function navLab(b){var n=lgCount();return b[2]+(b[0]==="lg"&&n?" ("+n+")":"")}
 function navCur(){return $("ticker").classList.contains("open")?"tk":SCR}
 function navMenuClose(){if(navMenuEl){navMenuEl.remove();navMenuEl=null}document.querySelectorAll(".navdd").forEach(function(b){b.setAttribute("aria-expanded","false")})}
@@ -6214,16 +5444,14 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-odkc]")){odKey="";save("sp_oddskey","");odErr="";odC={};save("sp_oddsc",odC);drawOdds();return}
 });
 function showScr(){
-  $("tvScr").style.display=SCR==="tv"?"":"none";$("newsScr").style.display=SCR==="news"?"":"none";$("scoresScr").style.display=SCR==="scores"?"":"none";$("liveScr").style.display=SCR==="live"?"":"none";$("bigScr").style.display=SCR==="big"?"":"none";$("standScr").style.display=SCR==="stand"?"":"none";$("askScr").style.display=SCR==="ask"?"":"none";$("oddsScr").style.display=SCR==="odds"?"":"none";
+  $("tvScr").style.display=SCR==="tv"?"":"none";$("newsScr").style.display=SCR==="news"?"":"none";$("scoresScr").style.display=SCR==="scores"?"":"none";$("liveScr").style.display=SCR==="live"?"":"none";$("bigScr").style.display=SCR==="big"?"":"none";$("standScr").style.display=SCR==="stand"?"":"none";$("oddsScr").style.display=SCR==="odds"?"":"none";
   if(SCR==="news")drawNews();
   if(SCR==="scores")drawScores();
   if(SCR==="live")drawLive();
   if(SCR==="big")drawBig();
   if(SCR==="stand")drawStand();
-  if(SCR==="ask")drawAsk();
   if(SCR==="odds")drawOdds();
   drawNav();
-  budTip(SCR);
 }
 function setScr(k){
   if(k==="lg"){openLeagues();return}
