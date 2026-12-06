@@ -682,6 +682,7 @@ body.hasdock:not(.dtop) .tkdock{bottom:62px}
 .ftsel{display:flex;gap:8px;margin:8px 0}.ftsel select,.ftsel input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:8px 10px;min-width:0}.ftsel select{flex:1 1 45%}.ftsel input{flex:1 1 45%}
 .ftpk{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:7px 2px;border-top:1px solid var(--line)}.ftpk small{color:var(--mute)}
 #ftList{max-height:340px;overflow:auto}
+.ftsg{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:8px;margin-top:8px}.ftsg label{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:13.5px}.ftsg input{width:74px;font:inherit;color:inherit;background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 8px;text-align:right}
 .minelist{display:flex;flex-direction:column;gap:10px;margin:6px 0 14px}
 .mrow{display:flex;flex-direction:column;gap:5px;width:100%;text-align:left;background:var(--surface);color:var(--ink);border:1px solid var(--line);border-left:5px solid var(--pit);border-radius:12px;padding:12px}
 .mrow b{font:700 19px var(--disp)}.mrow b small{font:600 12px var(--body);color:var(--mute);margin-left:8px}
@@ -2758,7 +2759,7 @@ function tkStamp(k){
   if(k==="det")return "updated "+tkAt(Math.max(SCHED_AT,typeof UNI_AT==="number"?UNI_AT:0));
   return "schedule updated "+tkAt(SCHED_AT);
 }
-var TKROWS=[["news","News","Longer reads, slowest",28],["inj","Injuries","Players who are out",40],["trd","Trades","Recent trades",40],["det","Game details","More detail",45],["soon","Coming up","Quick schedule",62],["sc","Scores","Basic, fastest",115]];
+var TKROWS=[["news","News","Longer reads, slowest",28],["inj","Injuries","Players who are out",40],["trd","Trades","Recent trades",40],["det","Game details","More detail",45],["soon","Coming up","Quick schedule",62],["sc","Scores","Basic, fastest",115],["fant","Fantasy","Your fantasy points",70]];
 function tkLgOrder(){var o=pref("tkord",[]);if(!Array.isArray(o))o=[];return o.filter(function(k){return LG[k]}).concat(LGORDER.filter(function(k){return o.indexOf(k)<0}))}
 function tkRowOrder(){var o=pref("tkroword",[]);if(!Array.isArray(o))o=[];var keys=TKROWS.map(function(r){return r[0]});return o.filter(function(k){return keys.indexOf(k)>-1}).concat(keys.filter(function(k){return o.indexOf(k)<0})).map(function(k){return TKROWS.filter(function(r){return r[0]===k})[0]})}
 function tkMv(m,k){return '<span class="tkmv"><button type="button" data-tkmv="-1" data-m="'+m+'" data-k="'+k+'" aria-label="Move this ticker up">\u25b2</button><button type="button" data-tkmv="1" data-m="'+m+'" data-k="'+k+'" aria-label="Move this ticker down">\u25bc</button><span class="tkdrag" data-tkdrag="1" data-m="'+m+'" title="Drag to reorder" aria-label="Drag to reorder">\u2807\u2807</span></span>'}
@@ -2902,6 +2903,8 @@ function tkItems(k){
     G.filter(function(g){return !isDone(g)&&tkWin(g,now,36*3600000,"f")&&tkOK(g)}).sort(function(a,b){return (tkMine(b)?1:0)-(tkMine(a)?1:0)||(isLive(b)?1:0)-(isLive(a)?1:0)||(tkRng()==="all"?0:a.s-b.s)}).slice(0,tkRng()==="all"?60:120).forEach(function(g){
       out.push('<button type="button" class="tki'+tkFl(g)+tkCl(g)+'" data-id="'+g.id+'">'+tkDot(g)+tkClTag(g)+'<b>'+(isLive(g)?'LIVE':esc(tkWhen(g)))+'</b> '+esc(lgName(g.lg))+' '+lgSp(g.lg)+' '+logoHTML(g,0)+esc(g.an)+' at '+logoHTML(g,1)+esc(g.hn)+(g.net&&tkDon("ch")?' <small>'+esc(g.net)+'</small>':'')+'</button>');
     });
+  }else if(k==="fant"){
+    ftTkItems(TKONLY).forEach(function(x){out.push(x)});
   }else if(k==="sc"){
     if(pref("hide",false))return ['<span class="tki"><small>Scores are hidden. Turn off Hide scores in Options to show them.</small></span>'];
     var l=tkScGames();
@@ -2925,7 +2928,7 @@ function tkLgItems(L,ord,off){
   TKONLY=L;
   var by={};
   try{ord.forEach(function(k){if(!off[k])by[k]=tkItems(k)})}finally{TKONLY=null}
-  var cap={sc:40,news:6,inj:6,trd:3,soon:8,det:5},take={sc:3,news:1,inj:1,trd:1,soon:2,det:1},wv=["sc","news","inj","trd","soon","det"];
+  var cap={sc:40,news:6,inj:6,trd:3,soon:8,det:5,fant:12},take={sc:3,news:1,inj:1,trd:1,soon:2,det:1,fant:1},wv=["sc","news","inj","trd","soon","det","fant"];
   wv.forEach(function(k){if(by[k])by[k]=by[k].slice(0,cap[k])});
   var left=true;
   while(left){left=false;wv.forEach(function(k){var a=by[k];if(a&&a.length){its=its.concat(a.splice(0,take[k]));left=true}})}
@@ -2935,7 +2938,7 @@ function tkSegs(){
   var off=pref("tkoff",{}),segs="";
   tkLgView().forEach(function(L){
     if(!tkLgOn(L))return;
-    var its=tkLgItems(L,["sc","news","inj","trd","soon","det"],off);
+    var its=tkLgItems(L,["sc","news","inj","trd","soon","det","fant"],off);
     if(!its.length)return;
     segs+='<span class="tkseg" style="--lc:var('+LG[L].c+');'+tkInk(L)+'"><b class="tkseg-t">'+esc(lgName(L))+lgSp(L)+'</b>'+its.join("")+'</span>';
   });
@@ -3203,7 +3206,7 @@ function tkMoment(g){
   tkShowAlert(g,esc(word)+' <b>'+esc(g.aa)+' '+g.sc.a+' – '+g.sc.h+' '+esc(g.ha)+'</b> <small>'+esc(String(why).trim().slice(0,110))+'</small>',word);
 }
 var TKSLOTMAX=3;
-var TKSRC=[["all","Everything (combined)","All"],["sc","Scores","Scores"],["scv","Scores (vertical rail)","Scores \u2195"],["pl","Plays (last play)","Plays"],["news","News","News"],["inj","Injuries","Injuries"],["trd","Trades","Trades"],["soon","Coming up","Coming up"],["det","Game details","Details"]];
+var TKSRC=[["all","Everything (combined)","All"],["sc","Scores","Scores"],["scv","Scores (vertical rail)","Scores \u2195"],["pl","Plays (last play)","Plays"],["news","News","News"],["inj","Injuries","Injuries"],["trd","Trades","Trades"],["soon","Coming up","Coming up"],["det","Game details","Details"],["fant","Fantasy","Fantasy"]];
 function tkSlots(){var l=pref("tkslots",null);if(Array.isArray(l)&&l.length)return {l:l.slice(0,TKSLOTMAX),d:false};return {l:pref("tkcrawl",true)?["all","news"]:["all"],d:true}}
 function tkSrcName(k,short){if(String(k).indexOf("lg:")===0){var L=k.slice(3);return LG[L]?lgName(L):L}var r=TKSRC.filter(function(x){return x[0]===k})[0];return r?r[short?2:1]:k}
 function tkNoneMsg(){return pref("tklive",false)?'No live games right now. Turn off Live only to see everything.':(tkRng()==="all"?'Nothing to show right now.':'No games found for '+tkRngLab()+'.')}
@@ -3217,7 +3220,7 @@ function tkSlotData(k,main){
   }
   if(k==="scv")return {s:tkVertItems(),v:true};
   if(k==="all"){var r=tkSegsAuto();return {s:r.s,sp:main?130:95,note:r.note}}
-  if(String(k).indexOf("lg:")===0){return {s:tkLgItems(k.slice(3),["sc","news","inj","trd","soon","det"],off).join(""),sp:62}}
+  if(String(k).indexOf("lg:")===0){return {s:tkLgItems(k.slice(3),["sc","news","inj","trd","soon","det","fant"],off).join(""),sp:62}}
   var row=TKROWS.filter(function(r){return r[0]===k})[0];
   return {s:tkItems(k).join(""),sp:k==="news"?45:(row?row[3]:62)};
 }
@@ -3288,6 +3291,7 @@ function tkCtlHtml(){
     grp("Show only",'<button type="button" class="chip" data-tklive="1" aria-pressed="'+pref("tklive",false)+'">Live only</button>'+
     '<button type="button" class="chip" data-tkmine="1" aria-pressed="'+pref("tkmine",false)+'">Mine, Colorado and pinned</button>')+
     grp("Include",TKROWS.map(function(r){return '<button type="button" class="chip" data-tkrow="'+r[0]+'" aria-pressed="'+(!off[r[0]])+'">'+r[1]+'</button>'}).join(""))+
+    grp("Fantasy",[["match","Matchup score"],["mine","My players"],["opp","Opponent players"],["bench","Bench players"]].map(function(r){return '<button type="button" class="chip" data-tkfo="'+r[0]+'" aria-pressed="'+ftTkOn(r[0])+'">'+r[1]+'</button>'}).join(""))+
     grp("Show in games",TKD.map(function(r){return '<button type="button" class="chip" data-tkd="'+r[0]+'" aria-pressed="'+tkDon(r[0])+'">'+r[1]+'</button>'}).join(""))+
     grp("TV",'<button type="button" class="chip" data-tvon="1">TV mode (full screen)</button><button type="button" class="chip" data-tvwin="1">Ticker window (small strip)</button><button type="button" class="chip" data-tvcopy="1">Copy TV link</button>')+
     grp("Extras",'<button type="button" class="chip" data-tkdock="1" aria-pressed="'+pref("tkdock",true)+'">Anchored ticker bar</button><button type="button" class="chip" data-dockpos="1">Bar at: '+(pref("tkdockpos","top")==="top"?"Top":"Bottom")+' (tap to switch)</button>'+
@@ -3337,7 +3341,7 @@ function tkRender(){
   }else if(pref("tkby","lg")==="lg"){
     tkLgView().forEach(function(L){
       if(!tkLgOn(L))return;
-      var its=tkLgItems(L,["sc","news","inj","trd","soon","det"],off);
+      var its=tkLgItems(L,["sc","news","inj","trd","soon","det","fant"],off);
       if(!its.length)return;
       h+='<section class="tkrow byl'+(TKPZ[L]?" pz":"")+tkSzC(L)+'" data-k="'+L+'" style="--lc:var('+LG[L].c+');'+tkInk(L)+'"><div class="tkhead"><b>'+esc(lgName(L))+lgSp(L)+'</b><small>'+its.length+' items • scores '+tkStamp("sc")+'</small>'+tkPz(L)+tkSzB(L)+tkMv("lg",L)+'</div><div class="tkview" data-sp="62" data-it="'+esc(JSON.stringify(its.join("")))+'"><div class="tktrack"></div></div></section>';
     });
@@ -3716,6 +3720,7 @@ function tkClick(e,pop){
   if((b=t.closest("[data-tkby]"))){setPref("tkby",b.getAttribute("data-tkby"));tkRender();return}
   if(t.closest("[data-tkmine]")){setPref("tkmine",!pref("tkmine",false));tkRender();return}
   if((b=t.closest("[data-tkrow]"))){var o=pref("tkoff",{}),k=b.getAttribute("data-tkrow");o[k]=!o[k];setPref("tkoff",o);tkNwEnsure();tkRender();tkDockRender();return}
+  if((b=t.closest("[data-tkfo]"))){var fo=Object.assign({},pref("tkfo",{})),kf=b.getAttribute("data-tkfo");fo[kf]=!ftTkOn(kf);setPref("tkfo",fo);tkRender();tkDockRender();return}
   if((b=t.closest("[data-tkd]"))){var od=pref("tkdoff",{}),kd=b.getAttribute("data-tkd");od[kd]=!od[kd];setPref("tkdoff",od);tkRender();tkDockRender();return}
   if(t.closest("[data-tkcopy]")){
     var u="Update news in The Sports Pit",ok=false;
@@ -5539,9 +5544,20 @@ document.addEventListener("click",function(e){
   if(t.closest("[data-odkc]")){odKey="";save("sp_oddskey","");odErr="";odC={};save("sp_oddsc",odC);drawOdds();return}
 });
 /* ---------- Fantasy tracker (own screen) ---------- */
-var FT_LG=["NFL","NBA","NHL"],FTR={},FTRL={},FTS={},FTSP={},FTTL={},FTQ="",FTTM=load("sp_fteams",{}),FTAT=0;
-var FT=(function(){var d=load("sp_fant",null)||{};return {me:Array.isArray(d.me)?d.me:[],opp:Array.isArray(d.opp)?d.opp:[],per:d.per==="today"?"today":"week",fmt:/^(std|half|ppr)$/.test(d.fmt)?d.fmt:"ppr",side:d.side==="opp"?"opp":"me",lg:FT_LG.indexOf(d.lg)>-1?d.lg:"NFL",tid:String(d.tid||""),add:false}})();
-function ftSave(){save("sp_fant",{me:FT.me,opp:FT.opp,per:FT.per,fmt:FT.fmt,side:FT.side,lg:FT.lg,tid:FT.tid})}
+var FT_LG=["NFL","NBA","NHL"],FTR={},FTRL={},FTS={},FTSP={},FTTL={},FTQ="",FTTM=load("sp_fteams",{}),FTAT=0,FTTK=0;
+/* standard scoring, editable per league on the Fantasy screen */
+var FTSC={
+  NFL:[["passYd","Passing yard",.04],["passTd","Passing TD",4],["int","Interception thrown",-2],["rushYd","Rushing yard",.1],["rushTd","Rushing TD",6],["rec","Reception",1],["recYd","Receiving yard",.1],["recTd","Receiving TD",6],["fum","Fumble lost",-2],["fg","Field goal made",3],["xp","Extra point made",1],["dSack","D/ST sack",1],["dInt","D/ST interception",2],["dFum","D/ST fumble recovery",2],["dTd","D/ST touchdown",6]],
+  NBA:[["pts","Point",1],["reb","Rebound",1.2],["ast","Assist",1.5],["stl","Steal",3],["blk","Block",3],["to","Turnover",-1],["tpm","3-pointer made",0]],
+  NHL:[["g","Goal",3],["a","Assist",2],["sog","Shot on goal",.5],["blk","Blocked shot",.5],["sv","Goalie save",.2],["ga","Goal against",-1]]
+};
+var FT=(function(){var d=load("sp_fant",null)||{},sc={};
+  FT_LG.forEach(function(l){var o=d.sc&&d.sc[l];if(o&&typeof o==="object"){sc[l]={};Object.keys(o).forEach(function(k){if(typeof o[k]==="number"&&isFinite(o[k]))sc[l][k]=o[k]})}});
+  if(!(sc.NFL&&sc.NFL.rec!==undefined)&&(d.fmt==="std"||d.fmt==="half")){sc.NFL=sc.NFL||{};sc.NFL.rec=d.fmt==="std"?0:.5}
+  return {me:Array.isArray(d.me)?d.me:[],opp:Array.isArray(d.opp)?d.opp:[],per:d.per==="today"?"today":"week",sc:sc,side:d.side==="opp"?"opp":"me",lg:FT_LG.indexOf(d.lg)>-1?d.lg:"NFL",tid:String(d.tid||""),add:false,all:false,sco:""}})();
+function ftSave(){save("sp_fant",{me:FT.me,opp:FT.opp,per:FT.per,sc:FT.sc,side:FT.side,lg:FT.lg,tid:FT.tid})}
+function ftSc(lg){var o={},ov=FT.sc[lg]||{};(FTSC[lg]||[]).forEach(function(r){o[r[0]]=ov[r[0]]!==undefined?ov[r[0]]:r[2]});return o}
+function ftPa(pa){return pa<=0?10:pa<=6?7:pa<=13?4:pa<=20?1:pa<=27?0:pa<=34?-1:-4}
 function ftNum(v){var x=parseFloat(String(v==null?"":v).replace(/[^0-9.\-]/g,""));return isNaN(x)?0:x}
 function ftSideName(s){return s==="opp"?"Opponent":"My Team"}
 /* teams and rosters (ESPN) */
@@ -5561,11 +5577,14 @@ function ftRoster(lg,tid){
   getJson("https://site.api.espn.com/apis/site/v2/sports/"+ESPN[lg]+"/teams/"+encodeURIComponent(tid)+"/roster").then(function(j){
     var l=rosList(j),inj={};
     (j&&j.athletes||[]).forEach(function(x){(x&&x.items?x.items:[x]).forEach(function(a){if(a&&a.id&&a.injuries&&a.injuries[0]&&a.injuries[0].status)inj[a.id]=a.injuries[0].status})});
-    l.forEach(function(o){o.inj=inj[o.id]||""});
+    l.forEach(function(o){o.inj=inj[o.id]||"";o.tid=tid});
     l.sort(function(a,b){return a.n<b.n?-1:a.n>b.n?1:0});
     FTR[k]=l.length?l:null;
   }).catch(function(){FTR[k]=null}).then(function(){FTRL[k]=0;if(SCR==="fant")ftListDraw()});
 }
+/* search all teams: load every roster in the league (once) */
+function ftAllLoad(lg){var T=ftTeams(lg);T.forEach(function(t){ftRoster(lg,t.id)});return T}
+function ftAllProg(lg){var T=ftTeams(lg),d=0;T.forEach(function(t){if(FTR[lg+"|"+t.id]!==undefined)d++});return [d,T.length]}
 /* scoring period: Today, or the fantasy week (Tuesday to Monday) */
 function ftWin(){
   var now=Date.now(),ds=dayStart(now);
@@ -5602,27 +5621,44 @@ function ftStat(S,p){
   })});
   return out;
 }
-/* standard scoring. NFL: 0.04/pass yd, 4 pass TD, -2 INT, 0.1/rush or rec yd, 6 rush/rec TD, reception 1 / 0.5 / 0, -2 fumble lost, 3 per FG, 1 per XP.
-   NBA: 1 pt, 1.2 reb, 1.5 ast, 3 stl, 3 blk, -1 TO. NHL: 3 G, 2 A, 0.5 SOG, 0.5 blocked shot, goalie 0.2 per save, -1 per GA. */
+/* team defense / special teams (NFL): sacks, interceptions and fumble recoveries come from the other team's box score, points allowed from the final score */
+function ftDst(S,p){
+  var hc=(S&&S.header&&S.header.competitions&&S.header.competitions[0]&&S.header.competitions[0].competitors)||[],opp=null,mine=null;
+  hc.forEach(function(k){if(k.team&&String(k.team.id)===String(p.id))mine=k;else opp=k});
+  if(!mine||!opp)return null;
+  var ot=null;((S.boxscore&&S.boxscore.teams)||[]).forEach(function(t){if(t.team&&String(t.team.id)!==String(p.id))ot=t});
+  function stat(n){var r=null;((ot&&ot.statistics)||[]).forEach(function(s){if(String(s.name||"").toLowerCase()===n.toLowerCase())r=s.displayValue!=null?s.displayValue:s.value});return r}
+  var sc=ftSc("NFL"),sk=parseInt(String(stat("sacksYardsLost")||"0").split("-")[0],10)||0,it=ftNum(stat("interceptions")),fr=ftNum(stat("fumblesLost")),pa=ftNum(opp.score),td=0;
+  ((S.boxscore&&S.boxscore.players)||[]).forEach(function(t){
+    if(!t.team||String(t.team.id)!==String(p.id))return;
+    (t.statistics||[]).forEach(function(c){
+      if(String(c.name||"").toLowerCase()!=="defensive")return;
+      var i=(c.labels||c.keys||[]).map(function(l){return String(l).toUpperCase()}).indexOf("TD");if(i<0)return;
+      (c.athletes||[]).forEach(function(a){td+=ftNum((a.stats||[])[i])});
+    });
+  });
+  var t=sk*sc.dSack+it*sc.dInt+fr*sc.dFum+td*sc.dTd+ftPa(pa);
+  return {pts:Math.round(t*10)/10,line:sk+" sacks, "+it+" INT, "+fr+" fum rec"+(td?", "+td+" TD":"")+", "+pa+" pts allowed"};
+}
 function ftPts(lg,S){
-  var n=ftNum,t=0,L=[],c,m;
+  var n=ftNum,t=0,L=[],c,m,sc=ftSc(lg);
   if(lg==="NFL"){
-    if((c=S.passing)){var py=n(c.YDS),pt=n(c.TD),pi=n(c.INT);t+=py*.04+pt*4-pi*2;L.push((c["C/ATT"]?c["C/ATT"]+", ":"")+py+" pass yds"+(pt?", "+pt+" TD":"")+(pi?", "+pi+" INT":""))}
-    if((c=S.rushing)){var ry=n(c.YDS),rt=n(c.TD);t+=ry*.1+rt*6;if(n(c.CAR)||ry||rt)L.push(n(c.CAR)+" car, "+ry+" yds"+(rt?", "+rt+" TD":""))}
-    if((c=S.receiving)){var rc=n(c.REC),vy=n(c.YDS),vt=n(c.TD),pp=FT.fmt==="ppr"?1:FT.fmt==="half"?.5:0;t+=rc*pp+vy*.1+vt*6;if(rc||vy||vt)L.push(rc+" rec, "+vy+" yds"+(vt?", "+vt+" TD":""))}
-    if((c=S.fumbles)){var fl=n(c.LOST);if(fl){t-=fl*2;L.push(fl+" fumble"+(fl>1?"s":"")+" lost")}}
-    if((c=S.kicking)){var fg=parseInt(String(c.FG||"").split("/")[0],10)||0,xp=parseInt(String(c.XP||"").split("/")[0],10)||0;t+=fg*3+xp;L.push(fg+" FG, "+xp+" XP")}
+    if((c=S.passing)){var py=n(c.YDS),pt=n(c.TD),pi=n(c.INT);t+=py*sc.passYd+pt*sc.passTd+pi*sc.int;L.push((c["C/ATT"]?c["C/ATT"]+", ":"")+py+" pass yds"+(pt?", "+pt+" TD":"")+(pi?", "+pi+" INT":""))}
+    if((c=S.rushing)){var ry=n(c.YDS),rt=n(c.TD);t+=ry*sc.rushYd+rt*sc.rushTd;if(n(c.CAR)||ry||rt)L.push(n(c.CAR)+" car, "+ry+" yds"+(rt?", "+rt+" TD":""))}
+    if((c=S.receiving)){var rc=n(c.REC),vy=n(c.YDS),vt=n(c.TD);t+=rc*sc.rec+vy*sc.recYd+vt*sc.recTd;if(rc||vy||vt)L.push(rc+" rec, "+vy+" yds"+(vt?", "+vt+" TD":""))}
+    if((c=S.fumbles)){var fl=n(c.LOST);if(fl){t+=fl*sc.fum;L.push(fl+" fumble"+(fl>1?"s":"")+" lost")}}
+    if((c=S.kicking)){var fg=parseInt(String(c.FG||"").split("/")[0],10)||0,xp=parseInt(String(c.XP||"").split("/")[0],10)||0;t+=fg*sc.fg+xp*sc.xp;L.push(fg+" FG, "+xp+" XP")}
   }else if(lg==="NBA"){
     m=S[Object.keys(S)[0]];
     if(!m||m.PTS==null||m.PTS==="")return {pts:0,line:"Did not play"};
-    var pts=n(m.PTS),rb=n(m.REB),as=n(m.AST),sl=n(m.STL),bk=n(m.BLK),to=n(m.TO);
-    t=pts+rb*1.2+as*1.5+sl*3+bk*3-to;
+    var pts=n(m.PTS),rb=n(m.REB),as=n(m.AST),sl=n(m.STL),bk=n(m.BLK),to=n(m.TO),tp=parseInt(String(m["3PT"]||"").split("-")[0],10)||0;
+    t=pts*sc.pts+rb*sc.reb+as*sc.ast+sl*sc.stl+bk*sc.blk+to*sc.to+tp*sc.tpm;
     L.push(pts+" pts, "+rb+" reb, "+as+" ast"+(sl?", "+sl+" stl":"")+(bk?", "+bk+" blk":"")+(to?", "+to+" TO":""));
   }else if(lg==="NHL"){
     Object.keys(S).forEach(function(k){
       m=S[k];
-      if(m.SV!=null||m.SA!=null){var sv=n(m.SV),ga=m.GA!=null?n(m.GA):Math.max(0,n(m.SA)-sv);t+=sv*.2-ga;L.push(sv+" saves, "+ga+" GA")}
-      else if(m.G!=null||m.A!=null){var g=n(m.G),a=n(m.A),sh=n(m.S),bs=n(m.BS);t+=g*3+a*2+sh*.5+bs*.5;L.push(g+" G, "+a+" A, "+sh+" SOG"+(bs?", "+bs+" BLK":""))}
+      if(m.SV!=null||m.SA!=null){var sv=n(m.SV),ga=m.GA!=null?n(m.GA):Math.max(0,n(m.SA)-sv);t+=sv*sc.sv+ga*sc.ga;L.push(sv+" saves, "+ga+" GA")}
+      else if(m.G!=null||m.A!=null){var g=n(m.G),a=n(m.A),sh=n(m.S),bs=n(m.BS);t+=g*sc.g+a*sc.a+sh*sc.sog+bs*sc.blk;L.push(g+" G, "+a+" A, "+sh+" SOG"+(bs?", "+bs+" BLK":""))}
     });
   }
   return {pts:Math.round(t*10)/10,line:L.join(" · ")};
@@ -5635,7 +5671,11 @@ function ftCalc(p){
     o.gl.push(lv?"LIVE "+lab+sc:dn?"Final "+lab+sc:lab+" · "+tkWhen(g)+(g.net?" · "+g.net:""));
     if(lv||dn){
       var c=FTS[g.id];
-      if(c&&c.s){var S=ftStat(c.s,p);if(S){var r=ftPts(p.lg,S);o.pts+=r.pts;o.has=true;if(r.line)o.sl.push(r.line)}else{o.has=true;o.sl.push("No stats recorded")}}
+      if(c&&c.s){
+        var r=null;
+        if(p.dst)r=ftDst(c.s,p);else{var S=ftStat(c.s,p);r=S?ftPts(p.lg,S):null}
+        if(r){o.pts+=r.pts;o.has=true;if(r.line)o.sl.push(r.line)}else{o.has=true;o.sl.push("No stats recorded")}
+      }
       else if(c&&!c.s)o.sl.push("Stats not available yet");
       else o.sl.push("Loading stats…");
     }
@@ -5654,21 +5694,56 @@ function ftUpdate(force){
     if(seen[g.id])return;seen[g.id]=1;
     if(isLive(g)||isDone(g)){var c=FTS[g.id];if(!(c&&c.s&&c.fin))need.push(g)}
   })})});
-  if(!need.length){FTAT=Date.now();if(SCR==="fant")drawFant();return Promise.resolve()}
-  return Promise.all(need.map(function(g){return ftSum(g,force)})).then(function(){FTAT=Date.now();if(SCR==="fant")drawFant()});
+  if(!need.length){FTAT=Date.now();if(SCR==="fant")drawFant();return Promise.resolve(0)}
+  return Promise.all(need.map(function(g){return ftSum(g,force)})).then(function(){FTAT=Date.now();if(SCR==="fant")drawFant();return need.length});
+}
+/* ticker: Fantasy row and its options */
+var FTTKO={match:true,mine:true,opp:false,bench:false};
+function ftTkOn(k){var o=pref("tkfo",{});return o[k]===undefined?FTTKO[k]:!!o[k]}
+function ftTkRefresh(){var n=Date.now();if(n-FTTK<25000)return;FTTK=n;ftUpdate(false).then(function(c){if(c)try{tkAll()}catch(e){}})}
+function ftTkItems(L){
+  var out=[];
+  if(!FT.me.length&&!FT.opp.length)return out;
+  if(pref("hide",false))return L?out:['<button type="button" class="tki" data-scr="fant"><small>Fantasy points are hidden because Hide scores is on.</small></button>'];
+  ftTkRefresh();
+  var me=ftSideCalc("me"),op=ftSideCalc("opp"),lgs=FT_LG.filter(function(l){return FT.me.concat(FT.opp).some(function(p){return p.lg===l})}),first=lgs[0];
+  if(ftTkOn("match")&&(!L||L===first)&&!(tkLive()&&!me.live&&!op.live)){
+    if(FT.me.length&&FT.opp.length)out.push('<button type="button" class="tki" data-scr="fant"><span class="tkst">★</span><b>FANTASY</b> My Team '+me.tot.toFixed(1)+' – '+op.tot.toFixed(1)+' Opponent <small>'+(me.tot>op.tot?"leading":op.tot>me.tot?"trailing":"tied")+(me.live+op.live?" • "+(me.live+op.live)+" live":"")+(me.yet+op.yet?" • "+(me.yet+op.yet)+" yet to play":"")+'</small></button>');
+    else if(FT.me.length)out.push('<button type="button" class="tki" data-scr="fant"><span class="tkst">★</span><b>FANTASY</b> My Team '+me.tot.toFixed(1)+(me.live?' <small>'+me.live+' live</small>':'')+'</button>');
+  }
+  [["me",me,"mine"],["opp",op,"opp"]].forEach(function(s){
+    if(!ftTkOn(s[2]))return;
+    s[1].O.forEach(function(o){
+      var p=o.p,g0=o.gs[0];
+      if(L&&p.lg!==L)return;if(!g0)return;if(!p.st&&!ftTkOn("bench"))return;if(tkLive()&&!o.live)return;
+      var inner='<span class="lg" style="background:var('+LG[p.lg].c+')"></span>'+(s[0]==="opp"?'<small>OPP</small> ':'')+'<b>'+esc(p.n)+'</b> '+esc(p.p)+' '+esc(p.ab)+' • '+
+        (o.has?o.pts.toFixed(1)+' pts'+(o.live?' <small>LIVE</small>':'')+(o.sl[0]?' <small>'+esc(o.sl[0])+'</small>':''):'<small>plays '+esc(tkWhen(g0))+'</small>');
+      out.push('<button type="button" class="tki" data-scr="fant">'+inner+'</button>');
+    });
+  });
+  return out;
 }
 /* drawing */
 function ftInit(el){
   el.setAttribute("data-ok","1");
-  el.innerHTML='<h3 class="dayh">Fantasy Tracker</h3><div class="views" id="ftCtl"></div><div id="ftMatch"></div><div class="views" id="ftSideBar"></div><div id="ftAdd"></div><div id="ftRows"></div><p class="note" id="ftNote"></p>';
+  el.innerHTML='<h3 class="dayh">Fantasy Tracker</h3><div class="views" id="ftCtl"></div><div id="ftSco"></div><div id="ftMatch"></div><div class="views" id="ftSideBar"></div><div id="ftAdd"></div><div id="ftRows"></div><p class="note" id="ftNote"></p>';
 }
 function ftChip(a,v,lab,on){return '<button type="button" class="chip" '+a+'="'+v+'" aria-pressed="'+!!on+'">'+lab+'</button>'}
+function ftScoDraw(){
+  var el=$("ftSco");if(!el)return;
+  if(!FT.sco){el.innerHTML="";return}
+  var sc=ftSc(FT.sco),h='<div class="watch"><h3>Scoring</h3><div class="views">'+FT_LG.map(function(l){return ftChip("data-ftscl",l,l,FT.sco===l)}).join("")+'</div><div class="ftsg">'+
+    FTSC[FT.sco].map(function(r){return '<label><span>'+esc(r[1])+'</span><input type="number" step="any" inputmode="decimal" data-ftsc="'+r[0]+'" value="'+sc[r[0]]+'" aria-label="'+esc(r[1])+' points"></label>'}).join("")+'</div>'+
+    '<div class="actions" style="margin-top:8px"><button type="button" class="mini" data-ftscr="1">Reset '+FT.sco+' to standard</button></div>'+
+    '<p class="note">'+(FT.sco==="NFL"?'D/ST also scores points allowed: 0 = 10, 1–6 = 7, 7–13 = 4, 14–20 = 1, 21–27 = 0, 28–34 = −1, 35+ = −4. ':'')+'Enter the same values your fantasy site uses. Changes apply right away.</p></div>';
+  el.innerHTML=h;
+}
 function drawFant(){
   var el=$("fantScr");if(!el)return;if(!el.getAttribute("data-ok"))ftInit(el);
-  var hide=pref("hide",false),me=ftSideCalc("me"),op=ftSideCalc("opp"),cur=FT.side==="opp"?op:me;
+  var hide=pref("hide",false),me=ftSideCalc("me"),op=ftSideCalc("opp"),cur=FT.side==="opp"?op:me,rec=ftSc("NFL").rec;
   $("ftCtl").innerHTML=ftChip("data-ftper","today","Today",FT.per==="today")+ftChip("data-ftper","week","This week",FT.per==="week")+
-    '<span class="note" style="margin:0 2px 0 8px">NFL scoring:</span>'+ftChip("data-ftfmt","std","Std",FT.fmt==="std")+ftChip("data-ftfmt","half","Half",FT.fmt==="half")+ftChip("data-ftfmt","ppr","PPR",FT.fmt==="ppr")+
-    '<button type="button" class="chip" data-ftupd="1">↻ Update</button>';
+    '<span class="note" style="margin:0 2px 0 8px">NFL catches:</span>'+ftChip("data-ftrec","0","Std",rec===0)+ftChip("data-ftrec","0.5","Half",rec===.5)+ftChip("data-ftrec","1","PPR",rec===1)+
+    ftChip("data-ftsco","1","⚙ Scoring",!!FT.sco)+'<button type="button" class="chip" data-ftupd="1">↻ Update</button>';
   var m="";
   if(FT.me.length||FT.opp.length){
     var pv=function(x){return hide?"•••":x.toFixed(1)},lead=hide?0:(me.tot>op.tot?1:op.tot>me.tot?2:0),sub=function(x){return (x.live?x.live+" live":"")+(x.live&&x.yet?" · ":"")+(x.yet?x.yet+" yet to play":"")||"all done"};
@@ -5686,46 +5761,64 @@ function drawFant(){
       '<div class="acts"><button type="button" class="mini" data-ftst="'+i+'" aria-pressed="'+!!p.st+'">'+(p.st?'Starter':'Bench')+'</button><button type="button" class="mini" data-ftrm="'+i+'">Remove</button></div></div>'+
       '<div class="pp">'+pts+(o.live?'<small class="lvt">LIVE</small>':'')+'</div></div>';
   }).join(""):'<div class="empty">'+(FT.me.length||FT.opp.length?'No players on '+ftSideName(FT.side)+' yet.':'Build your fantasy lineup here. Tap + Add players, pick a team, and add the players on your fantasy team. Add your matchup opponent too, to see the score head to head.')+'</div>';
-  $("ftNote").innerHTML=(hide?'Hide scores is on, so points are hidden. ':'')+'Points use standard scoring (NFL: 4-pt pass TD, 6-pt rush and receiving TD, 0.04 per pass yard, 0.1 per rush or receiving yard; NBA: points, 1.2 per rebound, 1.5 per assist, 3 per steal and block; NHL: 3 per goal, 2 per assist). Your fantasy site may score differently, and team defenses are not included. Starters count toward the total, bench players do not. Stats update every 30 seconds while this screen is open'+(FTAT?' (last checked '+esc(tStr(FTAT))+')':'')+'.';
+  $("ftNote").innerHTML=(hide?'Hide scores is on, so points are hidden. ':'')+'Points use the scoring under ⚙ Scoring (standard to start). Team defenses use ESPN team stats and are estimates until the game ends. Starters count toward the total, bench players do not. Stats update every 30 seconds while this screen is open'+(FTAT?' (last checked '+esc(tStr(FTAT))+')':'')+'. Fantasy rows can also run on the ticker: open the ticker settings and look for Fantasy.';
 }
 function ftAddDraw(){
   var el=$("ftAdd");if(!el)return;
   if(!FT.add){el.innerHTML="";return}
-  var T=ftTeams(FT.lg),h='<div class="watch"><h3>Add to '+ftSideName(FT.side)+'</h3><div class="views">'+FT_LG.map(function(l){return ftChip("data-ftlg",l,l,FT.lg===l)}).join("")+'</div>';
+  var T=ftTeams(FT.lg),h='<div class="watch"><h3>Add to '+ftSideName(FT.side)+'</h3><div class="views">'+FT_LG.map(function(l){return ftChip("data-ftlg",l,l,FT.lg===l)}).join("")+ftChip("data-ftall","1","All teams",FT.all)+'</div>';
   if(!T.length){
     h+='<div class="empty">'+(FTTL[FT.lg]===-1?'Could not load the team list. <button type="button" data-ftlg="'+FT.lg+'">Try again</button>':'Loading teams…')+'</div></div>';
     el.innerHTML=h;return;
   }
   if(!T.some(function(t){return t.id===FT.tid}))FT.tid=T[0].id;
-  ftRoster(FT.lg,FT.tid);
-  h+='<div class="ftsel"><select id="ftTeam" aria-label="Team">'+T.map(function(t){return '<option value="'+esc(t.id)+'"'+(t.id===FT.tid?' selected':'')+'>'+esc(t.n)+'</option>'}).join("")+'</select><input id="ftQ" type="search" value="'+esc(FTQ)+'" placeholder="Filter by name or position" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Filter players"></div><div id="ftList"></div></div>';
+  if(FT.all)ftAllLoad(FT.lg);else ftRoster(FT.lg,FT.tid);
+  h+='<div class="ftsel">'+(FT.all?'':'<select id="ftTeam" aria-label="Team">'+T.map(function(t){return '<option value="'+esc(t.id)+'"'+(t.id===FT.tid?' selected':'')+'>'+esc(t.n)+'</option>'}).join("")+'</select>')+'<input id="ftQ" type="search" value="'+esc(FTQ)+'" placeholder="'+(FT.all?'Search any player or defense':'Filter by name or position')+'" autocomplete="off" autocapitalize="off" spellcheck="false" aria-label="Search players"></div><div id="ftList"></div></div>';
   el.innerHTML=h;ftListDraw();
+}
+function ftEntries(){
+  var T=ftTeams(FT.lg),out=[],pend=0;
+  (FT.all?T:T.filter(function(t){return t.id===FT.tid})).forEach(function(t){
+    var l=FTR[FT.lg+"|"+t.id];
+    if(FT.lg==="NFL")out.push({id:t.id,n:t.n+" D/ST",p:"D/ST",j:"",inj:"",tid:t.id,dst:1,tn:t.n});
+    if(l)l.forEach(function(o){out.push(o)});else if(l===undefined)pend++;
+  });
+  return {l:out,pend:pend};
 }
 function ftListDraw(){
   var el=$("ftList");if(!el)return;
-  var k=FT.lg+"|"+FT.tid,l=FTR[k];
-  if(l===undefined){el.innerHTML='<div class="empty">Loading players…</div>';return}
-  if(l===null){el.innerHTML='<div class="empty">Could not load this roster. Check your connection and pick the team again.</div>';return}
-  var q=FTQ.trim().toLowerCase(),have={};
-  FT[FT.side].forEach(function(p){have[p.lg+"|"+p.id]=1});
-  var r=l.filter(function(o){return !q||o.n.toLowerCase().indexOf(q)>-1||String(o.p).toLowerCase()===q});
-  el.innerHTML=r.length?r.map(function(o){
-    return '<div class="ftpk"><span><b>'+esc(o.n)+'</b> <small>'+esc(o.p)+(o.j?' #'+esc(o.j):'')+(o.inj?' · '+esc(o.inj):'')+'</small></span>'+(have[FT.lg+"|"+o.id]?'<span class="note">Added</span>':'<button type="button" class="mini" data-ftpick="'+esc(o.id)+'">+ Add</button>')+'</div>';
-  }).join(""):'<div class="empty">No players match.</div>';
+  var q=FTQ.trim().toLowerCase();
+  if(FT.all&&q.length<2){var pg=ftAllProg(FT.lg);el.innerHTML='<div class="empty">Type at least 2 letters to search every '+FT.lg+' team'+(pg[0]<pg[1]?'.<br><small>Loading rosters '+pg[0]+' of '+pg[1]+'…</small>':'.')+'</div>';return}
+  if(!FT.all){var k=FT.lg+"|"+FT.tid,rl=FTR[k];
+    if(rl===undefined){el.innerHTML='<div class="empty">Loading players…</div>';return}
+    if(rl===null&&FT.lg!=="NFL"){el.innerHTML='<div class="empty">Could not load this roster. Check your connection and pick the team again.</div>';return}
+  }
+  var E=ftEntries(),have={};
+  FT[FT.side].forEach(function(p){have[p.lg+"|"+p.id+"|"+(p.dst?1:0)]=1});
+  var r=E.l.filter(function(o){return !q||o.n.toLowerCase().indexOf(q)>-1||String(o.p).toLowerCase()===q});
+  var tm={};ftTeams(FT.lg).forEach(function(t){tm[t.id]=t.ab});
+  el.innerHTML=(FT.all&&E.pend?'<small class="note">Still loading rosters ('+E.pend+' left), more results may appear.</small>':'')+(r.length?r.slice(0,80).map(function(o){
+    return '<div class="ftpk"><span><b>'+esc(o.n)+'</b> <small>'+esc(o.p)+(o.j?' #'+esc(o.j):'')+(FT.all&&tm[o.tid]?' · '+esc(tm[o.tid]):'')+(o.inj?' · '+esc(o.inj):'')+'</small></span>'+(have[FT.lg+"|"+o.id+"|"+(o.dst?1:0)]?'<span class="note">Added</span>':'<button type="button" class="mini" data-ftpick="'+esc(o.id)+'" data-fttid="'+esc(o.tid)+'" data-ftdst="'+(o.dst?1:0)+'">+ Add</button>')+'</div>';
+  }).join(""):'<div class="empty">No players match.</div>');
 }
 $("fantScr").addEventListener("click",function(e){
   var t=e.target,b;if(!t.closest)return;
   if((b=t.closest("[data-ftper]"))){FT.per=b.getAttribute("data-ftper");ftSave();drawFant();ftUpdate(false);return}
-  if((b=t.closest("[data-ftfmt]"))){FT.fmt=b.getAttribute("data-ftfmt");ftSave();drawFant();return}
+  if((b=t.closest("[data-ftrec]"))){FT.sc.NFL=FT.sc.NFL||{};FT.sc.NFL.rec=parseFloat(b.getAttribute("data-ftrec"));ftSave();drawFant();ftScoDraw();return}
+  if(t.closest("[data-ftsco]")){FT.sco=FT.sco?"":FT.lg;ftScoDraw();drawFant();return}
+  if((b=t.closest("[data-ftscl]"))){FT.sco=b.getAttribute("data-ftscl");ftScoDraw();return}
+  if(t.closest("[data-ftscr]")){delete FT.sc[FT.sco];ftSave();ftScoDraw();drawFant();return}
   if(t.closest("[data-ftupd]")){toast("Updating fantasy stats…");ftUpdate(true).then(function(){toast("Fantasy stats updated")});return}
   if((b=t.closest("[data-ftside]"))){FT.side=b.getAttribute("data-ftside");ftSave();drawFant();ftAddDraw();return}
   if(t.closest("[data-ftadd]")){FT.add=!FT.add;drawFant();ftAddDraw();return}
+  if(t.closest("[data-ftall]")){FT.all=!FT.all;FTQ="";ftAddDraw();return}
   if((b=t.closest("[data-ftlg]"))){var lg=b.getAttribute("data-ftlg");if(FTTL[lg]===-1)FTTL[lg]=0;FT.lg=lg;FT.tid="";FTQ="";ftSave();drawFant();ftAddDraw();return}
   if((b=t.closest("[data-ftpick]"))){
-    var id=b.getAttribute("data-ftpick"),l=FTR[FT.lg+"|"+FT.tid]||[],o=l.filter(function(x){return String(x.id)===id})[0],tm=ftTeams(FT.lg).filter(function(x){return x.id===FT.tid})[0];
-    if(!o||!tm)return;
-    if(FT[FT.side].some(function(p){return p.lg===FT.lg&&String(p.id)===id}))return;
-    FT[FT.side].push({id:String(o.id),lg:FT.lg,tid:tm.id,ab:tm.ab,tn:tm.n,n:o.n,p:o.p,st:1});
+    var id=b.getAttribute("data-ftpick"),tid=b.getAttribute("data-fttid")||FT.tid,dst=b.getAttribute("data-ftdst")==="1",tms=ftTeams(FT.lg),tm=tms.filter(function(x){return x.id===tid})[0];
+    if(!tm)return;
+    if(FT[FT.side].some(function(p){return p.lg===FT.lg&&String(p.id)===id&&!!p.dst===dst}))return;
+    if(dst)FT[FT.side].push({id:tm.id,lg:FT.lg,tid:tm.id,ab:tm.ab,tn:tm.n,n:tm.n+" D/ST",p:"D/ST",st:1,dst:1});
+    else{var o=(FTR[FT.lg+"|"+tid]||[]).filter(function(x){return String(x.id)===id})[0];if(!o)return;FT[FT.side].push({id:String(o.id),lg:FT.lg,tid:tm.id,ab:tm.ab,tn:tm.n,n:o.n,p:o.p,st:1})}
     ftSave();drawFant();ftListDraw();ftUpdate(false);return;
   }
   if((b=t.closest("[data-ftst]"))){var p=FT[FT.side][+b.getAttribute("data-ftst")];if(p){p.st=p.st?0:1;ftSave();drawFant()}return}
@@ -5733,7 +5826,10 @@ $("fantScr").addEventListener("click",function(e){
   if(t.closest("[data-ftclr]")){if(window.confirm("Remove all players from "+ftSideName(FT.side)+"?")){FT[FT.side]=[];ftSave();drawFant();ftListDraw()}return}
 });
 $("fantScr").addEventListener("change",function(e){
-  if(e.target&&e.target.id==="ftTeam"){FT.tid=e.target.value;ftSave();ftRoster(FT.lg,FT.tid);ftListDraw()}
+  var t=e.target;if(!t)return;
+  if(t.id==="ftTeam"){FT.tid=t.value;ftSave();ftRoster(FT.lg,FT.tid);ftListDraw();return}
+  var k=t.getAttribute&&t.getAttribute("data-ftsc");
+  if(k&&FT.sco){var v=parseFloat(t.value);FT.sc[FT.sco]=FT.sc[FT.sco]||{};if(isFinite(v))FT.sc[FT.sco][k]=v;else delete FT.sc[FT.sco][k];ftSave();drawFant();var d=ftSc(FT.sco)[k];t.value=d}
 });
 $("fantScr").addEventListener("input",function(e){
   if(e.target&&e.target.id==="ftQ"){FTQ=e.target.value;ftListDraw()}
@@ -5748,7 +5844,7 @@ function showScr(){
   if(SCR==="big")drawBig();
   if(SCR==="stand")drawStand();
   if(SCR==="odds")drawOdds();
-  if(SCR==="fant"){drawFant();ftAddDraw();ftUpdate(false)}
+  if(SCR==="fant"){drawFant();ftScoDraw();ftAddDraw();ftUpdate(false)}
   drawNav();
 }
 function setScr(k){
